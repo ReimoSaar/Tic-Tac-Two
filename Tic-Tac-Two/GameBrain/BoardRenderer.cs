@@ -1,0 +1,75 @@
+﻿using GameBrain;
+
+namespace ConsoleUI;
+
+public static class BoardRenderer {
+    
+    public static void Render(TicTacTwoBrain ticTacTwoBrain) {
+        var board = ticTacTwoBrain.Board;
+        Console.Write("   ");
+        for (var x = 0; x < board.GetLength(0); x++) {
+            RenderCoordinate((x + 1).ToString());
+            Console.Write(" ");
+        }
+        Console.WriteLine();
+
+        for (var y = 0; y < board.GetLength(1); y++) {
+            RenderCoordinate((y + 1).ToString());
+            for (var x = 0; x < board.GetLength(0); x++) {
+                RenderGamePiece(ticTacTwoBrain, board[x, y], new Vector2(x, y));
+                if (x < board.GetLength(0) - 1) {
+                    Console.Write("|");
+                }
+            }
+
+            Console.WriteLine();
+            for (var x = 0; x < board.GetLength(0); x++) {
+                if (y >= board.GetLength(1) - 1) {
+                    continue;
+                }
+
+                if (x == 0) {
+                    Console.Write("   ");
+                }
+
+                Console.Write("---");
+                if (x < board.GetLength(0) - 1) {
+                    Console.Write("+");
+                }
+            }
+
+            Console.WriteLine();
+        }
+    }
+
+    private static void RenderGamePiece(
+        TicTacTwoBrain ticTacTwoBrain,
+        EGamePieceType gamePieceType,
+        Vector2 gamePieceCoordinate
+        ) {
+        var gamePiece = gamePieceType switch {
+            EGamePieceType.Empty => " ",
+            EGamePieceType.X => "X",
+            EGamePieceType.O => "O",
+            _ => throw new ApplicationException(
+                $"Game piece type rendering not specified for given piece: {gamePieceType}")
+        };
+        if (ticTacTwoBrain.IsInGrid(gamePieceCoordinate)) {
+            Console.BackgroundColor = ConsoleColor.Green;
+            Console.ForegroundColor = ConsoleColor.White;
+        }
+        Console.Write($" {gamePiece} ");
+        Console.BackgroundColor = ConsoleColor.Black;
+        Console.ForegroundColor = ConsoleColor.Black;
+    }
+
+    private static void RenderCoordinate(string coordinate) {
+        var widenedCoordinate = coordinate.Length switch {
+            1 => $" {coordinate} ",
+            2 => $"{coordinate} ",
+            3 => $"{coordinate}",
+            _ => throw new ApplicationException($"Invalid coordinate given: {coordinate}")
+        };
+        Console.Write($"{widenedCoordinate}");
+    }
+}
