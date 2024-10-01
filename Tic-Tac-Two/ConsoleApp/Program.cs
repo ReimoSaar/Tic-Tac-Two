@@ -4,7 +4,7 @@ using ConsoleUI;
 using GameBrain;
 
 Vector2 boardDim = new InputHandler<Vector2>(
-        "Enter board dimensions",
+        "Enter board dimensions. e.g. 5,5",
         new Vector2InputParser()
     )
     .SetDefaultValue(new Vector2(5, 5))
@@ -14,7 +14,7 @@ Vector2 boardDim = new InputHandler<Vector2>(
     )
     .ReadLine()!;
 int gridDim = new InputHandler<int>(
-        "Enter grid dimensions",
+        "Enter grid dimensions. e.g. 3",
         new IntegerInputParser()
     )
     .SetDefaultValue(3)
@@ -23,7 +23,7 @@ int gridDim = new InputHandler<int>(
         "Number must be greater or equal to 3"
     )
     .AddExtraValidation(
-        userInput => userInput <= Math.Min(boardDim.X, boardDim.Y),
+        userInput => userInput <= Math.Min(boardDim.X, boardDim.Y) - 1,
         $"Grid must be smaller than {Math.Min(boardDim.X, boardDim.Y)}"
     )
     .ReadLine();
