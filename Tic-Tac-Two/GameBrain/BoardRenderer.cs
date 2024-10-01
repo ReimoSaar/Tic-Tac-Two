@@ -4,7 +4,7 @@ namespace ConsoleUI;
 
 public static class BoardRenderer {
     
-    public static void Render(TicTacTwoBrain ticTacTwoBrain) {
+    public static void Render(TicTacTwoBrain ticTacTwoBrain, Vector2? highlightedCoordinate = null) {
         var board = ticTacTwoBrain.Board;
         Console.Write("   ");
         for (var x = 0; x < board.GetLength(0); x++) {
@@ -16,7 +16,7 @@ public static class BoardRenderer {
         for (var y = 0; y < board.GetLength(1); y++) {
             RenderCoordinate((y + 1).ToString());
             for (var x = 0; x < board.GetLength(0); x++) {
-                RenderGamePiece(ticTacTwoBrain, board[x, y], new Vector2(x, y));
+                RenderGamePiece(ticTacTwoBrain, board[x, y], new Vector2(x, y), highlightedCoordinate);
                 if (x < board.GetLength(0) - 1) {
                     Console.Write("|");
                 }
@@ -45,7 +45,8 @@ public static class BoardRenderer {
     private static void RenderGamePiece(
         TicTacTwoBrain ticTacTwoBrain,
         EGamePieceType gamePieceType,
-        Vector2 gamePieceCoordinate
+        Vector2 gamePieceCoordinate,
+        Vector2? highlightedCoordinate
         ) {
         var gamePiece = gamePieceType switch {
             EGamePieceType.Empty => " ",
@@ -54,7 +55,10 @@ public static class BoardRenderer {
             _ => throw new ApplicationException(
                 $"Game piece type rendering not specified for given piece: {gamePieceType}")
         };
-        if (ticTacTwoBrain.IsInGrid(gamePieceCoordinate)) {
+        if (highlightedCoordinate != null && gamePieceCoordinate.Equals(highlightedCoordinate)) {
+            Console.BackgroundColor = ConsoleColor.Magenta;
+            Console.ForegroundColor = ConsoleColor.White;
+        } else if (ticTacTwoBrain.IsInGrid(gamePieceCoordinate)) {
             Console.BackgroundColor = ConsoleColor.Green;
             Console.ForegroundColor = ConsoleColor.White;
         }
