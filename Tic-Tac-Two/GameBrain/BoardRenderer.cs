@@ -1,4 +1,5 @@
 ﻿using GameBrain;
+using Shared;
 
 namespace ConsoleUI;
 

@@ -1,7 +1,7 @@
 ﻿using ConsoleInputHandler;
 using ConsoleInputHandler.inputParser;
-using ConsoleUI;
 using GameBrain;
+using Shared;
 
 Vector2 boardDim = new InputHandler<Vector2>(
         "Enter board dimensions. e.g. 5,5",
@@ -11,6 +11,10 @@ Vector2 boardDim = new InputHandler<Vector2>(
     .AddExtraValidation(
         userInput => userInput is {X: >= 5, Y: >= 5},
         "Both numbers must be greater or equal to 5"
+    )
+    .AddExtraValidation(
+        userInput => userInput is {X: <= 100, Y: <= 100},
+        "Both numbers must be smaller or equal to 100"
     )
     .ReadLine()!;
 int gridDim = new InputHandler<int>(

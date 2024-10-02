@@ -1,4 +1,4 @@
-﻿using GameBrain;
+﻿using Shared;
 
 namespace ConsoleInputHandler.inputParser;
 

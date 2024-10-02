@@ -1,5 +1,4 @@
 ﻿using ConsoleInputHandler.inputParser;
-using GameBrain;
 
 namespace ConsoleInputHandler;
 

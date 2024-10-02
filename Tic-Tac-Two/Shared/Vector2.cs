@@ -1,4 +1,4 @@
-﻿namespace GameBrain;
+﻿namespace Shared;
 
 public class Vector2(int x, int y) {
     public readonly int X = x;
