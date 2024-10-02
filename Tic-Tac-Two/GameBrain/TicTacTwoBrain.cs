@@ -13,7 +13,7 @@ public class TicTacTwoBrain {
     private bool _xHasWon;
     private bool _oHasWon;
 
-    private Dictionary<EGamePieceType, int> _playerPiecesPlacedCounter = new() {
+    private readonly Dictionary<EGamePieceType, int> _playerPiecesPlacedCounter = new() {
         {EGamePieceType.X, 0},
         {EGamePieceType.O, 0},
     };
@@ -47,10 +47,16 @@ public class TicTacTwoBrain {
     public void Play() {
         var isGameOver = false;
         while (!isGameOver) {
+            int maximumGamePieces = (int) float.Ceiling(_board.GetLength(0) * _board.GetLength(1) / 2.0f);
             BoardRenderer.Render(this);
             Console.WriteLine($"{_activePieceType.ToString()}'s turn.");
             InputHandler<Vector2> inputHandler =
                 new InputHandler<Vector2>("Enter coordinates. e.g 1,1", new BoardCoordinateInputParser())
+                    .AddExtraValidation(
+                        userInput => _playerPiecesPlacedCounter[_activePieceType] < maximumGamePieces ||
+                                     GetGamePiece(userInput) != EGamePieceType.Empty,
+                        $"Pieces placed: {_playerPiecesPlacedCounter[_activePieceType]}/{maximumGamePieces}"
+                    )
                     .AddExtraValidation(
                         userInput => userInput.X <= _board.GetLength(0) &&
                                      userInput.X >= 0 &&
@@ -119,13 +125,14 @@ public class TicTacTwoBrain {
 
             if (_xHasWon && _oHasWon) {
                 Console.WriteLine("It's a tie!");
-            } else if (_xHasWon) {
+            }
+            else if (_xHasWon) {
                 Console.WriteLine("X has won the game!");
             }
             else if (_oHasWon) {
                 Console.WriteLine("O has won the game!");
             }
-            
+
 
             BoardRenderer.Render(this);
             isGameOver = true;
@@ -243,6 +250,7 @@ public class TicTacTwoBrain {
         if (firstPiece == EGamePieceType.Empty) {
             return;
         }
+
         bool isAWin = true;
         for (int i = 1; i < _gridDim.X; i++) {
             EGamePieceType activePiece = GetGamePiece(new Vector2(_gridStartPoint.X + i, _gridStartPoint.Y + i));
@@ -259,13 +267,14 @@ public class TicTacTwoBrain {
             _oHasWon = true;
         }
     }
-    
+
     private void CalculateWinDiagonallyStartingUpRight() {
         var gridEndPoint = (_gridStartPoint + _gridDim);
         EGamePieceType firstPiece = GetGamePiece(new Vector2(gridEndPoint.X - 1, _gridStartPoint.Y));
         if (firstPiece == EGamePieceType.Empty) {
             return;
         }
+
         bool isAWin = true;
         for (int i = 1; i < _gridDim.X; i++) {
             EGamePieceType activePiece = GetGamePiece(new Vector2(gridEndPoint.X - 1 - i, _gridStartPoint.Y + i));
