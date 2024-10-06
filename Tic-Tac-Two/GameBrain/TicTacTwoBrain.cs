@@ -75,7 +75,7 @@ public class TicTacTwoBrain {
 
     private void SetGamePiece(Vector2 gamePieceCoordinate, EGamePieceType gamePieceType) {
         if (gamePieceType != EGamePieceType.Empty) {
-            PlayerPiecesPlacedCounter[gamePieceType]++;
+            _playerPiecesPlacedCounter[gamePieceType]++;
         }
 
         _board[gamePieceCoordinate.X, gamePieceCoordinate.Y] = gamePieceType;
@@ -98,6 +98,9 @@ public class TicTacTwoBrain {
         if (_gridDim.X == _gridDim.Y) {
             CalculateWinDiagonallyStartingUpLeft();
             CalculateWinDiagonallyStartingUpRight();
+        }
+
+        if (!XHasWon && !OHasWon) {
         }
     }
 
@@ -196,6 +199,31 @@ public class TicTacTwoBrain {
             
             
             OHasWon = true;
+        }
+    }
+    
+    private void CalculateAllTilesFilled() {
+        for (var x = 0; x <= GridEndPoint.X; x++) {
+            EGamePieceType firstPiece = GetGamePiece(new Vector2(x, GridStartPoint.Y));
+            if (firstPiece == EGamePieceType.Empty) {
+                continue;
+            }
+
+            bool isAWin = true;
+            for (var y = GridStartPoint.Y + 1; y <= GridEndPoint.Y; y++) {
+                EGamePieceType activePiece = GetGamePiece(new Vector2(x, y));
+                if (firstPiece != activePiece) {
+                    isAWin = false;
+                }
+            }
+
+            if (!isAWin) continue;
+            if (firstPiece == EGamePieceType.X) {
+                XHasWon = true;
+            }
+            else {
+                OHasWon = true;
+            }
         }
     }
 

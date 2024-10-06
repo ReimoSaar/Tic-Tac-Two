@@ -4,11 +4,14 @@ namespace ConsoleInputHandler;
 
 public class InputHandler<T>(
     string todoText,
-    IInputParser<T> inputParser
+    IInputParser<T>? inputParser
 ) {
     private T? _defaultValue;
     private readonly Dictionary<Func<T, bool>, string> _extraValidations = [];
-    private readonly Dictionary<string, Tuple<Action, string>> _extraInputs = [];
+
+    private readonly Dictionary<string, Tuple<Action, string>> _extraInputs = new() {
+        { "E", new Tuple<Action, string>(() => Environment.Exit(1), "Exit game") }
+    };
 
     public InputHandler<T> SetDefaultValue(T defaultValue) {
         _defaultValue = defaultValue;
@@ -53,6 +56,7 @@ public class InputHandler<T>(
             }
 
             try {
+                if (inputParser == null) throw new ApplicationException("None of the extra inputs matched.");
                 T parsedUserInput = inputParser.Parse(userInput);
                 foreach (var extraValidation in _extraValidations) {
                     if (!extraValidation.Key.Invoke(parsedUserInput)) {
