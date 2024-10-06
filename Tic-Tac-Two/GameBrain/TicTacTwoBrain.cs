@@ -8,14 +8,16 @@ namespace GameBrain;
 public class TicTacTwoBrain {
     private readonly Vector2 _gridDim;
     private readonly EGamePieceType[,] _board = null!;
+    private readonly int _maximumGamePieces;
     private Vector2 _gridStartPoint;
     private EGamePieceType _activePieceType = EGamePieceType.X;
     private bool _xHasWon;
     private bool _oHasWon;
+    private Vector2 GridEndPoint => _gridStartPoint + _gridDim - new Vector2(1, 1);
 
     private readonly Dictionary<EGamePieceType, int> _playerPiecesPlacedCounter = new() {
-        {EGamePieceType.X, 0},
-        {EGamePieceType.O, 0},
+        { EGamePieceType.X, 0 },
+        { EGamePieceType.O, 0 },
     };
 
     public EGamePieceType[,] Board {
@@ -32,37 +34,41 @@ public class TicTacTwoBrain {
         private init => _board = value;
     }
 
-    public TicTacTwoBrain(Vector2 boardDim, Vector2 gridDim) {
+    public TicTacTwoBrain(Vector2 boardDim, Vector2 gridDim, int maximumGamePieces) {
         Board = CreateBoard(boardDim);
         _gridDim = gridDim;
         _gridStartPoint = CalculateGridStartPoint();
+        _maximumGamePieces = maximumGamePieces;
     }
 
     public bool IsInGrid(Vector2 gamePieceCoordinate) {
-        var gridEndPoint = (_gridStartPoint + _gridDim);
         return _gridStartPoint.X <= gamePieceCoordinate.X && _gridStartPoint.Y <= gamePieceCoordinate.Y &&
-               gridEndPoint.X > gamePieceCoordinate.X && gridEndPoint.Y > gamePieceCoordinate.Y;
+               GridEndPoint.X >= gamePieceCoordinate.X && GridEndPoint.Y >= gamePieceCoordinate.Y;
     }
 
     public void Play() {
         var isGameOver = false;
         while (!isGameOver) {
-            int maximumGamePieces = (int) float.Ceiling(_board.GetLength(0) * _board.GetLength(1) / 2.0f);
             BoardRenderer.Render(this);
             Console.WriteLine($"{_activePieceType.ToString()}'s turn.");
             InputHandler<Vector2> inputHandler =
                 new InputHandler<Vector2>("Enter coordinates. e.g 1,1", new BoardCoordinateInputParser())
                     .AddExtraValidation(
-                        userInput => _playerPiecesPlacedCounter[_activePieceType] < maximumGamePieces ||
+                        userInput => _playerPiecesPlacedCounter[_activePieceType] < _maximumGamePieces ||
                                      GetGamePiece(userInput) != EGamePieceType.Empty,
-                        $"Pieces placed: {_playerPiecesPlacedCounter[_activePieceType]}/{maximumGamePieces}"
+                        $"Pieces placed: {_playerPiecesPlacedCounter[_activePieceType]}/{_maximumGamePieces}"
                     )
                     .AddExtraValidation(
-                        userInput => userInput.X <= _board.GetLength(0) &&
+                        userInput => userInput.X <= GridEndPoint.X &&
+                                     userInput.X >= _gridStartPoint.X &&
+                                     userInput.Y <= GridEndPoint.Y &&
+                                     userInput.Y >= _gridStartPoint.Y ||
+                                     userInput.X < _board.GetLength(0) &&
                                      userInput.X >= 0 &&
-                                     userInput.Y <= _board.GetLength(1) &&
-                                     userInput.Y >= 0,
-                        "Coordinates must be within the bounds of the board."
+                                     userInput.Y < _board.GetLength(1) &&
+                                     userInput.Y >= 0 && GetGamePiece(userInput) == _activePieceType &&
+                                     _playerPiecesPlacedCounter[_activePieceType] >= 2,
+                        "Coordinates must be within the bounds of the grid."
                     )
                     .AddExtraValidation(
                         userInput => GetGamePiece(userInput) == EGamePieceType.Empty &&
@@ -101,11 +107,11 @@ public class TicTacTwoBrain {
                         new InputHandler<Vector2>("Enter coordinates where you would like to move your button. e.g 1,1",
                                 new BoardCoordinateInputParser())
                             .AddExtraValidation(
-                                userInput => userInput.X <= _board.GetLength(0) &&
-                                             userInput.X >= 0 &&
-                                             userInput.Y <= _board.GetLength(1) &&
-                                             userInput.Y >= 0,
-                                "Coordinates must be within the bounds of the board."
+                                userInput => userInput.X <= GridEndPoint.X &&
+                                             userInput.X >= _gridStartPoint.X &&
+                                             userInput.Y <= GridEndPoint.Y &&
+                                             userInput.Y >= _gridStartPoint.Y,
+                                "Coordinates must be within the bounds of the grid."
                             )
                             .AddExtraValidation(
                                 userInput => GetGamePiece(userInput) == EGamePieceType.Empty,
@@ -169,11 +175,11 @@ public class TicTacTwoBrain {
         string description
     ) {
         var gridStartPosAfterMoving = _gridStartPoint + direction;
-        var gridEndPosAfterMoving = _gridStartPoint + _gridDim + direction;
+        var gridEndPosAfterMoving = GridEndPoint + direction;
         if (gridStartPosAfterMoving.X >= 0 &&
-            gridEndPosAfterMoving.X <= _board.GetLength(0) &&
+            gridEndPosAfterMoving.X < _board.GetLength(0) &&
             gridStartPosAfterMoving.Y >= 0 &&
-            gridEndPosAfterMoving.Y <= _board.GetLength(1)) {
+            gridEndPosAfterMoving.Y < _board.GetLength(1)) {
             inputHandler.AddExtraInput(key, () => {
                 MoveGrid(direction);
                 SwitchGamePieceType();
@@ -189,20 +195,21 @@ public class TicTacTwoBrain {
     private void CalculateWin() {
         CalculateWinVertically();
         CalculateWinHorizontally();
-        CalculateWinDiagonallyStartingUpLeft();
-        CalculateWinDiagonallyStartingUpRight();
+        if (_gridDim.X == _gridDim.Y) {
+            CalculateWinDiagonallyStartingUpLeft();
+            CalculateWinDiagonallyStartingUpRight();
+        }
     }
 
     private void CalculateWinVertically() {
-        var gridEndPoint = (_gridStartPoint + _gridDim);
-        for (var x = _gridStartPoint.X; x < gridEndPoint.X; x++) {
+        for (var x = _gridStartPoint.X; x <= GridEndPoint.X; x++) {
             EGamePieceType firstPiece = GetGamePiece(new Vector2(x, _gridStartPoint.Y));
             if (firstPiece == EGamePieceType.Empty) {
                 continue;
             }
 
             bool isAWin = true;
-            for (var y = _gridStartPoint.Y + 1; y < gridEndPoint.Y; y++) {
+            for (var y = _gridStartPoint.Y + 1; y <= GridEndPoint.Y; y++) {
                 EGamePieceType activePiece = GetGamePiece(new Vector2(x, y));
                 if (firstPiece != activePiece) {
                     isAWin = false;
@@ -220,15 +227,14 @@ public class TicTacTwoBrain {
     }
 
     private void CalculateWinHorizontally() {
-        var gridEndPoint = (_gridStartPoint + _gridDim);
-        for (var y = _gridStartPoint.Y; y < gridEndPoint.Y; y++) {
+        for (var y = _gridStartPoint.Y; y <= GridEndPoint.Y; y++) {
             EGamePieceType firstPiece = GetGamePiece(new Vector2(_gridStartPoint.X, y));
             if (firstPiece == EGamePieceType.Empty) {
                 continue;
             }
 
             bool isAWin = true;
-            for (var x = _gridStartPoint.X + 1; x < gridEndPoint.X; x++) {
+            for (var x = _gridStartPoint.X + 1; x <= GridEndPoint.X; x++) {
                 EGamePieceType activePiece = GetGamePiece(new Vector2(x, y));
                 if (firstPiece != activePiece) {
                     isAWin = false;
@@ -269,15 +275,14 @@ public class TicTacTwoBrain {
     }
 
     private void CalculateWinDiagonallyStartingUpRight() {
-        var gridEndPoint = (_gridStartPoint + _gridDim);
-        EGamePieceType firstPiece = GetGamePiece(new Vector2(gridEndPoint.X - 1, _gridStartPoint.Y));
+        EGamePieceType firstPiece = GetGamePiece(new Vector2(GridEndPoint.X, _gridStartPoint.Y));
         if (firstPiece == EGamePieceType.Empty) {
             return;
         }
 
         bool isAWin = true;
         for (int i = 1; i < _gridDim.X; i++) {
-            EGamePieceType activePiece = GetGamePiece(new Vector2(gridEndPoint.X - 1 - i, _gridStartPoint.Y + i));
+            EGamePieceType activePiece = GetGamePiece(new Vector2(GridEndPoint.X - i, _gridStartPoint.Y + i));
             if (firstPiece != activePiece) {
                 isAWin = false;
             }

@@ -60,12 +60,12 @@ public static class BoardRenderer {
             Console.BackgroundColor = ConsoleColor.Magenta;
             Console.ForegroundColor = ConsoleColor.White;
         } else if (ticTacTwoBrain.IsInGrid(gamePieceCoordinate)) {
-            Console.BackgroundColor = ConsoleColor.Green;
+            Console.BackgroundColor = ConsoleColor.DarkGreen;
             Console.ForegroundColor = ConsoleColor.White;
         }
         Console.Write($" {gamePiece} ");
         Console.BackgroundColor = ConsoleColor.Black;
-        Console.ForegroundColor = ConsoleColor.Black;
+        Console.ForegroundColor = ConsoleColor.Gray;
     }
 
     private static void RenderCoordinate(string coordinate) {
