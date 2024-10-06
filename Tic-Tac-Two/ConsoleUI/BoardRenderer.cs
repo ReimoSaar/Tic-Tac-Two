@@ -1,5 +1,7 @@
-﻿using GameBrain;
+﻿using System.Numerics;
+using GameBrain;
 using Shared;
+using Vector2 = Shared.Vector2;
 
 namespace ConsoleUI;
 
