@@ -99,9 +99,6 @@ public class TicTacTwoBrain {
             CalculateWinDiagonallyStartingUpLeft();
             CalculateWinDiagonallyStartingUpRight();
         }
-
-        if (!XHasWon && !OHasWon) {
-        }
     }
 
     private void CalculateWinVertically() {
@@ -196,34 +193,7 @@ public class TicTacTwoBrain {
             XHasWon = true;
         }
         else {
-            
-            
             OHasWon = true;
-        }
-    }
-    
-    private void CalculateAllTilesFilled() {
-        for (var x = 0; x <= GridEndPoint.X; x++) {
-            EGamePieceType firstPiece = GetGamePiece(new Vector2(x, GridStartPoint.Y));
-            if (firstPiece == EGamePieceType.Empty) {
-                continue;
-            }
-
-            bool isAWin = true;
-            for (var y = GridStartPoint.Y + 1; y <= GridEndPoint.Y; y++) {
-                EGamePieceType activePiece = GetGamePiece(new Vector2(x, y));
-                if (firstPiece != activePiece) {
-                    isAWin = false;
-                }
-            }
-
-            if (!isAWin) continue;
-            if (firstPiece == EGamePieceType.X) {
-                XHasWon = true;
-            }
-            else {
-                OHasWon = true;
-            }
         }
     }
 
