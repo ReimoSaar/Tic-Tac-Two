@@ -11,6 +11,7 @@
     <ItemGroup>
       <ProjectReference Include="..\ConsoleInput\ConsoleInput.csproj" />
       <ProjectReference Include="..\ConsoleUI\ConsoleUI.csproj" />
+      <ProjectReference Include="..\DAL\DAL.csproj" />
       <ProjectReference Include="..\GameBrain\GameBrain.csproj" />
     </ItemGroup>
 
