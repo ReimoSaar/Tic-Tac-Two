@@ -1,4 +1,5 @@
-﻿using ConsoleInputHandler;
+﻿using System.Globalization;
+using ConsoleInputHandler;
 using ConsoleInputHandler.inputParser;
 using ConsoleUI;
 using DAL;
@@ -11,12 +12,28 @@ bool isGameOver;
 while (true) {
     isGameOver = false;
 
-    GameConfiguration gameConfiguration = GameConfigurationFactory.Create();
+    GameConfiguration gameConfiguration = default;
+    SavedGameState? savedGame = null;
+    IGameRepository gameRepository = new GameRepositoryJson();
+
+    if (gameRepository.GetSaveGameNames().Count > 0) {
+        new InputHandler<object>("What would you like to do?", null)
+            .AddExtraInput("N", () => gameConfiguration = GameConfigurationFactory.Create(), "New game.")
+            .AddExtraInput("C", () => {
+                var saveGame = SaveGameSelector.SelectSaveGame();
+                gameConfiguration = saveGame.GameConfig;
+                savedGame = new SavedGameState(saveGame.GamePieces, saveGame.ActivePieceType, saveGame.GridStartPoint);
+            }, "Continue.")
+            .ReadLine();
+    }
+    else {
+        gameConfiguration = GameConfigurationFactory.Create();
+    }
 
     TicTacTwoBrain ticTacTwoBrain = new(
         gameConfiguration.BoardDim,
         gameConfiguration.GridDim,
-        gameConfiguration.MaximumPiecesForPlayer
+        savedGame
     );
 
     while (!isGameOver) {
@@ -24,8 +41,8 @@ while (true) {
         Console.WriteLine($"{ticTacTwoBrain.ActivePieceType}'s turn.");
         Vector2? coordinates = GetFirstCoordinatesFromInput(
             ticTacTwoBrain,
-            gameConfiguration.MaximumPiecesForPlayer,
-            gameConfiguration.BoardDim
+            gameConfiguration,
+            gameRepository
         );
         if (coordinates != null) {
             if (ticTacTwoBrain.GetGamePiece(coordinates) == EGamePieceType.Empty) {
@@ -72,14 +89,21 @@ void AddGridMoveInput(
     var gridStartPosAfterMoving = ticTacTwoBrain.GridStartPoint + direction;
     var gridEndPosAfterMoving = ticTacTwoBrain.GridEndPoint + direction;
     if (gridStartPosAfterMoving.X >= 0 &&
-        gridEndPosAfterMoving.X < ticTacTwoBrain.Board.GetLength(0) &&
+        gridEndPosAfterMoving.X < ticTacTwoBrain.BoardSize.X &&
         gridStartPosAfterMoving.Y >= 0 &&
-        gridEndPosAfterMoving.Y < ticTacTwoBrain.Board.GetLength(1)) {
+        gridEndPosAfterMoving.Y < ticTacTwoBrain.BoardSize.Y) {
         inputHandler.AddExtraInput(key, () => { ticTacTwoBrain.MoveGrid(direction); }, description);
     }
 }
 
-Vector2? GetFirstCoordinatesFromInput(TicTacTwoBrain ticTacTwoBrain, int maxGamePieces, Vector2 boardDim) {
+Vector2? GetFirstCoordinatesFromInput(
+    TicTacTwoBrain ticTacTwoBrain,
+    GameConfiguration gameConfiguration,
+    IGameRepository gameRepository
+) {
+    int maxGamePieces = gameConfiguration.MaximumPiecesForPlayer;
+    Vector2 boardDim = gameConfiguration.BoardDim;
+
     InputHandler<Vector2> inputHandler =
         new InputHandler<Vector2>("Enter coordinates. e.g 1,1", new BoardCoordinateInputParser())
             .AddExtraValidation(
@@ -113,7 +137,15 @@ Vector2? GetFirstCoordinatesFromInput(TicTacTwoBrain ticTacTwoBrain, int maxGame
                                  : EGamePieceType.O) ||
                              ticTacTwoBrain.GetGamePiece(userInput) == EGamePieceType.Empty,
                 "Chosen coordinates must not contain other player pieces."
-            );
+            )
+            .AddExtraInput("S", () => gameRepository.SaveGame(new SaveGame(
+                    DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss"),
+                    gameConfiguration,
+                    ticTacTwoBrain.Board,
+                    ticTacTwoBrain.ActivePieceType,
+                    ticTacTwoBrain.GridStartPoint
+                )),
+                "Save game.");
     if (ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] >= 2) {
         AddGridMoveInput(inputHandler, new Vector2(1, 0), "R", "Move grid to right", ticTacTwoBrain);
         AddGridMoveInput(inputHandler, new Vector2(-1, 0), "L", "Move grid to Left", ticTacTwoBrain);

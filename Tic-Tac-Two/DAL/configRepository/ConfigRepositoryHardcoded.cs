@@ -3,7 +3,6 @@
 namespace DAL;
 
 public class ConfigRepositoryHardcoded : IConfigRepository {
-    
     private readonly List<GameConfiguration> _configurations = new() {
         new GameConfiguration(
             "Classic tic-tac-toe",
@@ -18,7 +17,7 @@ public class ConfigRepositoryHardcoded : IConfigRepository {
             4
         )
     };
-    
+
     public List<string> GetConfigurationNames() {
         return _configurations
             .Select(config => config.Name)
@@ -30,5 +29,6 @@ public class ConfigRepositoryHardcoded : IConfigRepository {
             .First(config => config.Name == configurationName);
     }
 
-    public void SaveConfiguration(GameConfiguration config) {}
+    public void SaveConfiguration(GameConfiguration config) {
+    }
 }

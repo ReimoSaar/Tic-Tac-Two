@@ -10,24 +10,24 @@ public static class BoardRenderer {
     public static void Render(TicTacTwoBrain ticTacTwoBrain, Vector2? highlightedCoordinate = null) {
         var board = ticTacTwoBrain.Board;
         Console.Write("   ");
-        for (var x = 0; x < board.GetLength(0); x++) {
+        for (var x = 0; x < ticTacTwoBrain.BoardSize.X; x++) {
             RenderCoordinate((x + 1).ToString());
             Console.Write(" ");
         }
         Console.WriteLine();
 
-        for (var y = 0; y < board.GetLength(1); y++) {
+        for (var y = 0; y < ticTacTwoBrain.BoardSize.Y; y++) {
             RenderCoordinate((y + 1).ToString());
-            for (var x = 0; x < board.GetLength(0); x++) {
-                RenderGamePiece(ticTacTwoBrain, board[x, y], new Vector2(x, y), highlightedCoordinate);
-                if (x < board.GetLength(0) - 1) {
+            for (var x = 0; x < ticTacTwoBrain.BoardSize.X; x++) {
+                RenderGamePiece(ticTacTwoBrain, board[x][y], new Vector2(x, y), highlightedCoordinate);
+                if (x < ticTacTwoBrain.BoardSize.X - 1) {
                     Console.Write("|");
                 }
             }
 
             Console.WriteLine();
-            for (var x = 0; x < board.GetLength(0); x++) {
-                if (y >= board.GetLength(1) - 1) {
+            for (var x = 0; x < ticTacTwoBrain.BoardSize.X; x++) {
+                if (y >= ticTacTwoBrain.BoardSize.Y - 1) {
                     continue;
                 }
 
@@ -36,7 +36,7 @@ public static class BoardRenderer {
                 }
 
                 Console.Write("---");
-                if (x < board.GetLength(0) - 1) {
+                if (x < ticTacTwoBrain.BoardSize.X - 1) {
                     Console.Write("+");
                 }
             }

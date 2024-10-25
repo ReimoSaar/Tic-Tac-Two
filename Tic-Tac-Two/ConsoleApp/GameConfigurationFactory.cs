@@ -89,7 +89,6 @@ public static class GameConfigurationFactory{
                     .ReadLine();
             },
             "Custom tic-tac-two.").ReadLine();
-
         return gameConfiguration;
     }
 }
