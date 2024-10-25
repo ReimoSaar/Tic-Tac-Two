@@ -1,6 +1,6 @@
 ﻿namespace DAL;
 
-public class ConfigRepositoryJson : IConfigRepository {
+public class ConfigRepositoryJson : IConfigRepository{
     public List<string> GetConfigurationNames() {
         CheckAndCreateInitialConfig();
 
@@ -20,6 +20,12 @@ public class ConfigRepositoryJson : IConfigRepository {
         return config;
     }
 
+    public void SaveConfiguration(GameConfiguration config) {
+        var optionJsonStr = System.Text.Json.JsonSerializer.Serialize(config);
+        System.IO.File.WriteAllText(FileHelper.BasePath + config.Name + FileHelper.ConfigExtension,
+            optionJsonStr);
+    }
+
     private void CheckAndCreateInitialConfig() {
         if (!System.IO.Directory.Exists(FileHelper.BasePath)) {
             System.IO.Directory.CreateDirectory(FileHelper.BasePath);
@@ -31,9 +37,7 @@ public class ConfigRepositoryJson : IConfigRepository {
         var optionNames = hardcodedRepo.GetConfigurationNames();
         foreach (var optionName in optionNames) {
             var gameOption = hardcodedRepo.GetConfigurationByName(optionName);
-            var optionJsonStr = System.Text.Json.JsonSerializer.Serialize(gameOption);
-            System.IO.File.WriteAllText(FileHelper.BasePath + gameOption.Name + FileHelper.ConfigExtension,
-                optionJsonStr);
+            SaveConfiguration(gameOption);
         }
     }
 }

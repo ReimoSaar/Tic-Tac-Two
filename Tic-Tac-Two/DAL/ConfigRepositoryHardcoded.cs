@@ -29,4 +29,6 @@ public class ConfigRepositoryHardcoded : IConfigRepository {
         return _configurations
             .First(config => config.Name == configurationName);
     }
+
+    public void SaveConfiguration(GameConfiguration config) {}
 }
