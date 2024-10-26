@@ -1,21 +1,22 @@
-﻿using Shared;
+﻿using Domain;
+using Shared;
 
-namespace DAL;
+namespace DAL.configRepository;
 
 public class ConfigRepositoryHardcoded : IConfigRepository {
     private readonly List<GameConfiguration> _configurations = new() {
-        new GameConfiguration(
-            "Classic tic-tac-toe",
-            new Vector2(3, 3),
-            new Vector2(3, 3),
-            5
-        ),
-        new GameConfiguration(
-            "Classic tic-tac-two",
-            new Vector2(5, 5),
-            new Vector2(3, 3),
-            4
-        )
+        new GameConfiguration {
+            Name = "Classic tic-tac-toe",
+            BoardDim = new Vector2(3, 3),
+            GridDim = new Vector2(3, 3),
+            MaximumPiecesForPlayer = 5
+        },
+        new GameConfiguration {
+            Name = "Classic tic-tac-two",
+            BoardDim = new Vector2(5, 5),
+            GridDim = new Vector2(3, 3),
+            MaximumPiecesForPlayer = 4
+        }
     };
 
     public List<string> GetConfigurationNames() {

@@ -1,4 +1,6 @@
-﻿namespace DAL;
+﻿using Domain;
+
+namespace DAL.configRepository;
 
 public interface IConfigRepository {
     List<string> GetConfigurationNames();

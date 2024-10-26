@@ -1,4 +1,6 @@
-namespace DAL;
+using Domain;
+
+namespace DAL.gameRepository;
 
 public class GameRepositoryJson : IGameRepository {
     public List<string> GetSaveGameNames() {
@@ -14,13 +16,13 @@ public class GameRepositoryJson : IGameRepository {
     
     public void SaveGame(SaveGame saveGame) {
         var optionJsonStr = System.Text.Json.JsonSerializer.Serialize(saveGame);
-        System.IO.File.WriteAllText(FileHelper.BasePath + saveGame.Name + FileHelper.GameExtension,
+        File.WriteAllText(FileHelper.BasePath + saveGame.Name + FileHelper.GameExtension,
             optionJsonStr);
     }
 
-    public SaveGame GetSaveGameByName(string name) {
-        var saveGameJsonStr = System.IO.File.ReadAllText(FileHelper.BasePath + name + FileHelper.GameExtension);
+    public SaveGame GetSaveGameByName(string saveGameName) {
+        var saveGameJsonStr = File.ReadAllText(FileHelper.BasePath + saveGameName + FileHelper.GameExtension);
         var saveGame = System.Text.Json.JsonSerializer.Deserialize<SaveGame>(saveGameJsonStr);
-        return saveGame;
+        return saveGame!;
     }
 }

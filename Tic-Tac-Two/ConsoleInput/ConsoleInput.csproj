@@ -6,8 +6,9 @@
         <Nullable>enable</Nullable>
         <RootNamespace>ConsoleInputHandler</RootNamespace>
     </PropertyGroup>
+
     <ItemGroup>
-        <ProjectReference Include="..\Shared\Shared.csproj" />
+      <ProjectReference Include="..\Shared\Shared.csproj" />
     </ItemGroup>
 
 </Project>

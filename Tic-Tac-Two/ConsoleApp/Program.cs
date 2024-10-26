@@ -3,24 +3,33 @@ using ConsoleInputHandler;
 using ConsoleInputHandler.inputParser;
 using ConsoleUI;
 using DAL;
+using DAL.gameRepository;
+using Domain;
 using GameBrain;
+using Microsoft.EntityFrameworkCore;
 using Shared;
 using Tic_Tac_Two;
 
 bool isGameOver;
 
+if (!Directory.Exists(FileHelper.BasePath)) {
+    Directory.CreateDirectory(FileHelper.BasePath);
+}
+using var ctx = new AppDbContext();
+ctx.Database.Migrate();
+
 while (true) {
     isGameOver = false;
 
-    GameConfiguration gameConfiguration = default;
+    GameConfiguration gameConfiguration = null!;
     SavedGameState? savedGame = null;
-    IGameRepository gameRepository = new GameRepositoryJson();
+    IGameRepository gameRepository = new GameRepositoryDb();
 
     if (gameRepository.GetSaveGameNames().Count > 0) {
         new InputHandler<object>("What would you like to do?", null)
             .AddExtraInput("N", () => gameConfiguration = GameConfigurationFactory.Create(), "New game.")
             .AddExtraInput("C", () => {
-                var saveGame = SaveGameSelector.SelectSaveGame();
+                var saveGame = SaveGameSelector.SelectSaveGame(gameRepository);
                 gameConfiguration = saveGame.GameConfig;
                 savedGame = new SavedGameState(saveGame.GamePieces, saveGame.ActivePieceType, saveGame.GridStartPoint);
             }, "Continue.")
@@ -138,13 +147,13 @@ Vector2? GetFirstCoordinatesFromInput(
                              ticTacTwoBrain.GetGamePiece(userInput) == EGamePieceType.Empty,
                 "Chosen coordinates must not contain other player pieces."
             )
-            .AddExtraInput("S", () => gameRepository.SaveGame(new SaveGame(
-                    DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss"),
-                    gameConfiguration,
-                    ticTacTwoBrain.Board,
-                    ticTacTwoBrain.ActivePieceType,
-                    ticTacTwoBrain.GridStartPoint
-                )),
+            .AddExtraInput("S", () => gameRepository.SaveGame(new SaveGame {
+                    Name = DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss"),
+                    GameConfig = gameConfiguration,
+                    GamePieces = ticTacTwoBrain.Board,
+                    ActivePieceType = ticTacTwoBrain.ActivePieceType,
+                    GridStartPoint = ticTacTwoBrain.GridStartPoint
+                }),
                 "Save game.");
     if (ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] >= 2) {
         AddGridMoveInput(inputHandler, new Vector2(1, 0), "R", "Move grid to right", ticTacTwoBrain);

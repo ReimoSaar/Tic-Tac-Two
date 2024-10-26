@@ -1,19 +1,22 @@
 ﻿using ConsoleInputHandler;
 using ConsoleInputHandler.inputParser;
 using DAL;
+using DAL.configRepository;
+using Domain;
 using Shared;
 
 namespace Tic_Tac_Two;
 
-public static class GameConfigurationFactory{
-    private static IConfigRepository _configurationRepository = new ConfigRepositoryJson();
+public static class GameConfigurationFactory {
+    private static IConfigRepository _configurationRepository = new ConfigRepositoryDb();
 
     public static GameConfiguration Create() {
-        GameConfiguration gameConfiguration = default;
+        GameConfiguration gameConfiguration = null!;
         InputHandler<object> inputHandler = new InputHandler<object>("Choose a game mode.", null);
         List<string> configurationNames = _configurationRepository.GetConfigurationNames();
         for (int i = 1; i <= configurationNames.Count; i++) {
-            GameConfiguration configuration = _configurationRepository.GetConfigurationByName(configurationNames[i - 1]);
+            GameConfiguration configuration =
+                _configurationRepository.GetConfigurationByName(configurationNames[i - 1]);
             inputHandler.AddExtraInput(
                 i.ToString(),
                 () => { gameConfiguration = configuration; },
@@ -81,8 +84,13 @@ public static class GameConfigurationFactory{
                         $"Number must be greater or equal to {Math.Min(gridDim.X, gridDim.Y)}."
                     )
                     .ReadLine();
-                gameConfiguration = new GameConfiguration(name, boardDim, gridDim, maxGamePieces);
-                
+                gameConfiguration = new GameConfiguration {
+                    Name = name,
+                    BoardDim = boardDim,
+                    GridDim = gridDim,
+                    MaximumPiecesForPlayer = maxGamePieces
+                };
+
                 new InputHandler<object>("Would you like to save this configuration?", null)
                     .AddExtraInput("Y", () => { _configurationRepository.SaveConfiguration(gameConfiguration); }, "Yes")
                     .AddExtraInput("N", () => { }, "No")

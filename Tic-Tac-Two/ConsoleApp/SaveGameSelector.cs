@@ -1,17 +1,17 @@
 using ConsoleInputHandler;
 using DAL;
+using DAL.gameRepository;
+using Domain;
 
 namespace Tic_Tac_Two;
 
 public static class SaveGameSelector {
-    private static IGameRepository _gameRepository = new GameRepositoryJson();
-    
-    public static SaveGame SelectSaveGame() {
-        SaveGame saveGame = default;
+    public static SaveGame SelectSaveGame(IGameRepository gameRepository) {
+        SaveGame saveGame = null!;
         var inputHandler = new InputHandler<object>("Select a save.", null);
-        List<string> configurationNames = _gameRepository.GetSaveGameNames();
+        List<string> configurationNames = gameRepository.GetSaveGameNames();
         for (int i = 1; i <= configurationNames.Count; i++) {
-            SaveGame save = _gameRepository.GetSaveGameByName(configurationNames[i - 1]);
+            SaveGame save = gameRepository.GetSaveGameByName(configurationNames[i - 1]);
             inputHandler.AddExtraInput(
                 i.ToString(),
                 () => { saveGame = save; },

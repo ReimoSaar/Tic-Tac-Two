@@ -1,7 +1,9 @@
-namespace DAL;
+using Domain;
+
+namespace DAL.gameRepository;
 
 public interface IGameRepository {
     List<string> GetSaveGameNames();
     void SaveGame(SaveGame saveGame);
-    SaveGame GetSaveGameByName(string gameConfigName);
+    SaveGame GetSaveGameByName(string gameSaveName);
 }

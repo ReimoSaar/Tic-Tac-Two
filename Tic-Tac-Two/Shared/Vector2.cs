@@ -1,8 +1,11 @@
-﻿namespace Shared;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
+namespace Shared;
+
+[ComplexType]
 public class Vector2(int x, int y) {
-    public int X { get; } = x;
-    public int Y { get; } = y;
+    public int X { get; private set; } = x;
+    public int Y { get; private set; } = y;
 
     public override string ToString() {
         return $"{X},{Y}";
