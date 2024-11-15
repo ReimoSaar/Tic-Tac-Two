@@ -16,12 +16,12 @@ namespace DAL.Migrations
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", nullable: false),
-                    MaximumPiecesForPlayer = table.Column<int>(type: "INTEGER", nullable: false),
-                    BoardDim_X = table.Column<int>(type: "INTEGER", nullable: false),
-                    BoardDim_Y = table.Column<int>(type: "INTEGER", nullable: false),
-                    GridDim_X = table.Column<int>(type: "INTEGER", nullable: false),
-                    GridDim_Y = table.Column<int>(type: "INTEGER", nullable: false)
+                    Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                    BoardDimX = table.Column<int>(type: "INTEGER", nullable: false),
+                    BoardDimY = table.Column<int>(type: "INTEGER", nullable: false),
+                    GridDimX = table.Column<int>(type: "INTEGER", nullable: false),
+                    GridDimY = table.Column<int>(type: "INTEGER", nullable: false),
+                    MaximumPiecesForPlayer = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -34,12 +34,12 @@ namespace DAL.Migrations
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", nullable: false),
+                    Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
                     GameConfig = table.Column<string>(type: "TEXT", nullable: false),
                     GamePieces = table.Column<string>(type: "TEXT", nullable: false),
                     ActivePieceType = table.Column<int>(type: "INTEGER", nullable: false),
-                    GridStartPoint_X = table.Column<int>(type: "INTEGER", nullable: false),
-                    GridStartPoint_Y = table.Column<int>(type: "INTEGER", nullable: false)
+                    GridStartPointX = table.Column<int>(type: "INTEGER", nullable: false),
+                    GridStartPointY = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {

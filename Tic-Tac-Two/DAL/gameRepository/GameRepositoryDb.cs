@@ -2,23 +2,21 @@ using Domain;
 
 namespace DAL.gameRepository;
 
-public class GameRepositoryDb : IGameRepository {
-    
-    private static readonly AppDbContext DbContext = new();
+public class GameRepositoryDb(AppDbContext dbContext) : IGameRepository {
     
     public List<string> GetSaveGameNames() {
-        return DbContext.SaveGames
+        return dbContext.SaveGames
             .Select(saveGame => saveGame.Name)
             .ToList();
     }
 
     public void SaveGame(SaveGame saveGame) {
-        DbContext.SaveGames.Add(saveGame);
-        DbContext.SaveChanges();
+        dbContext.SaveGames.Add(saveGame);
+        dbContext.SaveChanges();
     }
 
     public SaveGame GetSaveGameByName(string gameSaveName) {
-        return DbContext.SaveGames
+        return dbContext.SaveGames
             .First(saveGame => saveGame.Name == gameSaveName);
     }
 }

@@ -7,17 +7,18 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace DAL;
 
 public class AppDbContext : DbContext {
-    private static readonly string ConnectionString = $"Data Source={FileHelper.BasePath}app.db";
+    private static readonly JsonSerializerOptions JsonSerializerOptions = new();
 
-    private static readonly JsonSerializerOptions JsonSerializerOptions = new JsonSerializerOptions();
-
-    private static readonly ValueComparer<EGamePieceType[][]> ValueComparer = new ValueComparer<EGamePieceType[][]>(
+    private static readonly ValueComparer<EGamePieceType[][]> ValueComparer = new(
         (c1, c2) => c1.SequenceEqual(c2),
         c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
         c => c.ToArray());
 
     public DbSet<GameConfiguration> GameConfigurations { get; set; }
     public DbSet<SaveGame> SaveGames { get; set; }
+
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         modelBuilder
@@ -35,16 +36,5 @@ public class AppDbContext : DbContext {
                 v => JsonSerializer.Serialize(v, JsonSerializerOptions),
                 v => JsonSerializer.Deserialize<GameConfiguration>(v, JsonSerializerOptions)!
             );
-    }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
-        optionsBuilder
-            .UseSqlite(ConnectionString)
-            .EnableDetailedErrors()
-            .EnableSensitiveDataLogging();
-    }
-
-    public AppDbContext() {
-        base.Database.Migrate();
     }
 }

@@ -1,0 +1,66 @@
+@page
+@model WebApp.Pages.GameConfigurations.IndexModel
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-page="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.GameConfiguration[0].Name)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GameConfiguration[0].BoardDimX)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GameConfiguration[0].BoardDimY)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GameConfiguration[0].GridDimX)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GameConfiguration[0].GridDimY)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GameConfiguration[0].MaximumPiecesForPlayer)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.GameConfiguration) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.BoardDimX)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.BoardDimY)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.GridDimX)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.GridDimY)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MaximumPiecesForPlayer)
+            </td>
+            <td>
+                <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

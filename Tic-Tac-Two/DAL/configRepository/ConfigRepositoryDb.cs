@@ -3,28 +3,29 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DAL.configRepository;
 
-public class ConfigRepositoryDb : IConfigRepository {
-    
-    private static readonly AppDbContext DbContext = new();
+public class ConfigRepositoryDb() : IConfigRepository {
 
-    public ConfigRepositoryDb() {
+    private readonly AppDbContext _appDbContext = null!;
+
+    public ConfigRepositoryDb(AppDbContext appDbContext) : this() {
+        _appDbContext = appDbContext;
         CheckAndCreateInitialConfig();
     }
     
     public List<string> GetConfigurationNames() {
-        return DbContext.GameConfigurations
+        return _appDbContext.GameConfigurations
             .Select(gameConfig => gameConfig.Name)
             .ToList();
     }
 
     public GameConfiguration GetConfigurationByName(string configurationName) {
-        return DbContext.GameConfigurations
+        return _appDbContext.GameConfigurations
             .First(gameConfig => gameConfig.Name == configurationName);
     }
 
     public void SaveConfiguration(GameConfiguration config) {
-        DbContext.GameConfigurations.Add(config);
-        DbContext.SaveChanges();
+        _appDbContext.GameConfigurations.Add(config);
+        _appDbContext.SaveChanges();
     }
     
     private void CheckAndCreateInitialConfig() {

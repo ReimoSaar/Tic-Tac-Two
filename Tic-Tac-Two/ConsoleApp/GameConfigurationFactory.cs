@@ -8,15 +8,14 @@ using Shared;
 namespace Tic_Tac_Two;
 
 public static class GameConfigurationFactory {
-    private static IConfigRepository _configurationRepository = new ConfigRepositoryDb();
 
-    public static GameConfiguration Create() {
+    public static GameConfiguration Create(IConfigRepository configRepository) {
         GameConfiguration gameConfiguration = null!;
         InputHandler<object> inputHandler = new InputHandler<object>("Choose a game mode.", null);
-        List<string> configurationNames = _configurationRepository.GetConfigurationNames();
+        List<string> configurationNames = configRepository.GetConfigurationNames();
         for (int i = 1; i <= configurationNames.Count; i++) {
             GameConfiguration configuration =
-                _configurationRepository.GetConfigurationByName(configurationNames[i - 1]);
+                configRepository.GetConfigurationByName(configurationNames[i - 1]);
             inputHandler.AddExtraInput(
                 i.ToString(),
                 () => { gameConfiguration = configuration; },
@@ -36,8 +35,12 @@ public static class GameConfigurationFactory {
                         "Name must not be empty."
                     )
                     .AddExtraValidation(
+                        userInput => userInput.Trim().Length <= 128,
+                        "Name length must be less or equal to 128 characters."
+                    )
+                    .AddExtraValidation(
                         userInput => {
-                            List<string> configNames = _configurationRepository.GetConfigurationNames();
+                            List<string> configNames = configRepository.GetConfigurationNames();
                             return !configNames.Contains(userInput.Trim());
                         },
                         "Name must be unique"
@@ -86,13 +89,15 @@ public static class GameConfigurationFactory {
                     .ReadLine();
                 gameConfiguration = new GameConfiguration {
                     Name = name,
-                    BoardDim = boardDim,
-                    GridDim = gridDim,
+                    BoardDimX = boardDim.X,
+                    BoardDimY = boardDim.Y,
+                    GridDimX = gridDim.X,
+                    GridDimY = gridDim.Y,
                     MaximumPiecesForPlayer = maxGamePieces
                 };
 
                 new InputHandler<object>("Would you like to save this configuration?", null)
-                    .AddExtraInput("Y", () => { _configurationRepository.SaveConfiguration(gameConfiguration); }, "Yes")
+                    .AddExtraInput("Y", () => { configRepository.SaveConfiguration(gameConfiguration); }, "Yes")
                     .AddExtraInput("N", () => { }, "No")
                     .ReadLine();
             },

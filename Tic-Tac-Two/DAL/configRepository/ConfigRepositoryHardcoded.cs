@@ -7,14 +7,18 @@ public class ConfigRepositoryHardcoded : IConfigRepository {
     private readonly List<GameConfiguration> _configurations = new() {
         new GameConfiguration {
             Name = "Classic tic-tac-toe",
-            BoardDim = new Vector2(3, 3),
-            GridDim = new Vector2(3, 3),
+            BoardDimX = 3,
+            BoardDimY = 3,
+            GridDimX = 3,
+            GridDimY = 3,
             MaximumPiecesForPlayer = 5
         },
         new GameConfiguration {
             Name = "Classic tic-tac-two",
-            BoardDim = new Vector2(5, 5),
-            GridDim = new Vector2(3, 3),
+            BoardDimX = 5,
+            BoardDimY = 5,
+            GridDimX = 3,
+            GridDimY = 3,
             MaximumPiecesForPlayer = 4
         }
     };

@@ -1,8 +1,8 @@
-﻿using System.Globalization;
-using ConsoleInputHandler;
+﻿using ConsoleInputHandler;
 using ConsoleInputHandler.inputParser;
 using ConsoleUI;
 using DAL;
+using DAL.configRepository;
 using DAL.gameRepository;
 using Domain;
 using GameBrain;
@@ -15,7 +15,13 @@ bool isGameOver;
 if (!Directory.Exists(FileHelper.BasePath)) {
     Directory.CreateDirectory(FileHelper.BasePath);
 }
-using var ctx = new AppDbContext();
+var connectionString = $"Data Source={FileHelper.BasePath}app.db";
+var contextOptions = new DbContextOptionsBuilder<AppDbContext>()
+    .UseSqlite(connectionString)
+    .EnableDetailedErrors()
+    .EnableSensitiveDataLogging()
+    .Options;
+using var ctx = new AppDbContext(contextOptions);
 ctx.Database.Migrate();
 
 while (true) {
@@ -23,25 +29,30 @@ while (true) {
 
     GameConfiguration gameConfiguration = null!;
     SavedGameState? savedGame = null;
-    IGameRepository gameRepository = new GameRepositoryDb();
+    IGameRepository gameRepository = new GameRepositoryDb(ctx);
+    IConfigRepository configRepository = new ConfigRepositoryDb(ctx);
 
     if (gameRepository.GetSaveGameNames().Count > 0) {
         new InputHandler<object>("What would you like to do?", null)
-            .AddExtraInput("N", () => gameConfiguration = GameConfigurationFactory.Create(), "New game.")
+            .AddExtraInput("N", () => gameConfiguration = GameConfigurationFactory.Create(configRepository), "New game.")
             .AddExtraInput("C", () => {
                 var saveGame = SaveGameSelector.SelectSaveGame(gameRepository);
                 gameConfiguration = saveGame.GameConfig;
-                savedGame = new SavedGameState(saveGame.GamePieces, saveGame.ActivePieceType, saveGame.GridStartPoint);
+                savedGame = new SavedGameState(
+                    saveGame.GamePieces,
+                    saveGame.ActivePieceType,
+                    new Vector2(saveGame.GridStartPointX, saveGame.GridStartPointY)
+                    );
             }, "Continue.")
             .ReadLine();
     }
     else {
-        gameConfiguration = GameConfigurationFactory.Create();
+        gameConfiguration = GameConfigurationFactory.Create(configRepository);
     }
 
     TicTacTwoBrain ticTacTwoBrain = new(
-        gameConfiguration.BoardDim,
-        gameConfiguration.GridDim,
+        new Vector2(gameConfiguration.BoardDimX, gameConfiguration.BoardDimY),
+        new Vector2(gameConfiguration.GridDimX, gameConfiguration.GridDimY),
         savedGame
     );
 
@@ -111,7 +122,7 @@ Vector2? GetFirstCoordinatesFromInput(
     IGameRepository gameRepository
 ) {
     int maxGamePieces = gameConfiguration.MaximumPiecesForPlayer;
-    Vector2 boardDim = gameConfiguration.BoardDim;
+    Vector2 boardDim = new Vector2(gameConfiguration.BoardDimX, gameConfiguration.BoardDimY);
 
     InputHandler<Vector2> inputHandler =
         new InputHandler<Vector2>("Enter coordinates. e.g 1,1", new BoardCoordinateInputParser())
@@ -152,7 +163,8 @@ Vector2? GetFirstCoordinatesFromInput(
                     GameConfig = gameConfiguration,
                     GamePieces = ticTacTwoBrain.Board,
                     ActivePieceType = ticTacTwoBrain.ActivePieceType,
-                    GridStartPoint = ticTacTwoBrain.GridStartPoint
+                    GridStartPointX = ticTacTwoBrain.GridStartPoint.X,
+                    GridStartPointY = ticTacTwoBrain.GridStartPoint.Y,
                 }),
                 "Save game.");
     if (ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] >= 2) {
