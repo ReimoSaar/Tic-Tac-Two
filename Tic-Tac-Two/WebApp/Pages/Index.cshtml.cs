@@ -9,7 +9,22 @@ public class IndexModel : PageModel {
     public IndexModel(ILogger<IndexModel> logger) {
         _logger = logger;
     }
+    
+    [BindProperty]
+    public string? UserName { get; set; }
+    
+    [BindProperty(SupportsGet = true)]
+    public string? Error { get; set; }
 
     public void OnGet() {
+    }
+
+    public IActionResult OnPost() {
+        UserName = UserName?.Trim();
+        if (!string.IsNullOrWhiteSpace(UserName)) {
+            return RedirectToPage("./Home", new { userName = UserName });
+        }
+        
+        return Page();
     }
 }

@@ -1,50 +1,50 @@
 @page
 @model WebApp.Pages.GameConfigurations.CreateModel
 
-        @{
-        ViewData["Title"] = "Create";
-        }
-        
-        <h1>Create</h1>
-        
-    <h4>GameConfiguration</h4>
-    <hr />
-    <div class="row">
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>GameConfiguration</h4>
+<hr/>
+<div class="row">
     <div class="col-md-4">
-    <form method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="form-group">
                 <label asp-for="GameConfiguration.Name" class="control-label"></label>
-                <input asp-for="GameConfiguration.Name" class="form-control" />
+                <input asp-for="GameConfiguration.Name" class="form-control"/>
                 <span asp-validation-for="GameConfiguration.Name" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="GameConfiguration.BoardDimX" class="control-label"></label>
-                <input asp-for="GameConfiguration.BoardDimX" class="form-control" />
+                <input asp-for="GameConfiguration.BoardDimX" class="form-control"/>
                 <span asp-validation-for="GameConfiguration.BoardDimX" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="GameConfiguration.BoardDimY" class="control-label"></label>
-                <input asp-for="GameConfiguration.BoardDimY" class="form-control" />
+                <input asp-for="GameConfiguration.BoardDimY" class="form-control"/>
                 <span asp-validation-for="GameConfiguration.BoardDimY" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="GameConfiguration.GridDimX" class="control-label"></label>
-                <input asp-for="GameConfiguration.GridDimX" class="form-control" />
+                <input asp-for="GameConfiguration.GridDimX" class="form-control"/>
                 <span asp-validation-for="GameConfiguration.GridDimX" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="GameConfiguration.GridDimY" class="control-label"></label>
-                <input asp-for="GameConfiguration.GridDimY" class="form-control" />
+                <input asp-for="GameConfiguration.GridDimY" class="form-control"/>
                 <span asp-validation-for="GameConfiguration.GridDimY" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="GameConfiguration.MaximumPiecesForPlayer" class="control-label"></label>
-                <input asp-for="GameConfiguration.MaximumPiecesForPlayer" class="form-control" />
+                <input asp-for="GameConfiguration.MaximumPiecesForPlayer" class="form-control"/>
                 <span asp-validation-for="GameConfiguration.MaximumPiecesForPlayer" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+                <input type="submit" value="Create" class="btn btn-primary"/>
             </div>
         </form>
     </div>
@@ -55,5 +55,5 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
 }

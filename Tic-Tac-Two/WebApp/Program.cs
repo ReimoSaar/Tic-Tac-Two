@@ -1,10 +1,15 @@
 using DAL;
+using DAL.configRepository;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                        throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+connectionString = connectionString.Replace("<%location%>", FileHelper.BasePath);
+
+builder.Services.AddScoped<IConfigRepository, ConfigRepositoryDb>();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();

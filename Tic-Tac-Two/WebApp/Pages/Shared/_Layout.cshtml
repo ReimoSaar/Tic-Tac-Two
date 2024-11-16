@@ -22,12 +22,16 @@
                     <li class="nav-item">
                         <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/GameConfigurations/Index">Game Configurations</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                    </li>
+                    @if (!string.IsNullOrWhiteSpace(ViewData["UserName"] as string)) {
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/GameConfigurations/Index">Game Configurations</a>
+                        </li>
+                        @if (ViewData["UserName"] as string == "admin") {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
+                            </li>
+                        }
+                    }
                 </ul>
             </div>
         </div>
