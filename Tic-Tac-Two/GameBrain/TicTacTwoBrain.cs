@@ -5,19 +5,10 @@ namespace GameBrain;
 public class TicTacTwoBrain {
     public EGamePieceType ActivePieceType { get; private set; } = EGamePieceType.X;
 
-    public Dictionary<EGamePieceType, int> PlayerPiecesPlacedCounter =>
-        _playerPiecesPlacedCounter.ToDictionary(entry => entry.Key,
-            entry => entry.Value);
-
     public Vector2 GridStartPoint { get; private set; }
 
-    private readonly Dictionary<EGamePieceType, int> _playerPiecesPlacedCounter = new() {
-        { EGamePieceType.X, 0 },
-        { EGamePieceType.O, 0 },
-    };
-
     private readonly Vector2 _gridDim;
-    private readonly EGamePieceType[][] _board = null!;
+    private readonly EGamePieceType[][] _board;
     public bool XHasWon { get; private set; }
     public bool OHasWon { get; private set; }
     public Vector2 GridEndPoint => GridStartPoint + _gridDim - new Vector2(1, 1);
@@ -79,16 +70,24 @@ public class TicTacTwoBrain {
         SwitchGamePieceType();
     }
 
+    public int GetPlacedGamePiecesCount(EGamePieceType gamePieceType) {
+        int count = 0;
+        for (var x = 0; x < _board.Length; x++) {
+            for (var y = 0; y < _board[x].Length; y++) {
+                if (gamePieceType == _board[x][y]) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
     private void SwitchGamePieceType() {
         CalculateWin();
         ActivePieceType = ActivePieceType == EGamePieceType.X ? EGamePieceType.O : EGamePieceType.X;
     }
 
     private void SetGamePiece(Vector2 gamePieceCoordinate, EGamePieceType gamePieceType) {
-        if (gamePieceType != EGamePieceType.Empty) {
-            _playerPiecesPlacedCounter[gamePieceType]++;
-        }
-
         _board[gamePieceCoordinate.X][gamePieceCoordinate.Y] = gamePieceType;
     }
 

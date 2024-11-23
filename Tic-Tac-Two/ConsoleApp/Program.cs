@@ -69,7 +69,7 @@ while (true) {
                 ticTacTwoBrain.MakeAMove(coordinates);
             }
             else if (ticTacTwoBrain.GetGamePiece(coordinates) == ticTacTwoBrain.ActivePieceType &&
-                     ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] >= 2) {
+                     ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
                 BoardRenderer.Render(ticTacTwoBrain, coordinates);
                 Vector2? moveCoordinate = GetSecondCoordinatesFromInput(ticTacTwoBrain);
                 if (moveCoordinate == null) continue;
@@ -127,9 +127,9 @@ Vector2? GetFirstCoordinatesFromInput(
     InputHandler<Vector2> inputHandler =
         new InputHandler<Vector2>("Enter coordinates. e.g 1,1", new BoardCoordinateInputParser())
             .AddExtraValidation(
-                userInput => ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] < maxGamePieces ||
+                userInput => ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) < maxGamePieces ||
                              ticTacTwoBrain.GetGamePiece(userInput) != EGamePieceType.Empty,
-                $"Pieces placed: {ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType]}/{maxGamePieces}"
+                $"Pieces placed: {ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType)}/{maxGamePieces}"
             )
             .AddExtraValidation(
                 userInput => userInput.X <= ticTacTwoBrain.GridEndPoint.X &&
@@ -141,13 +141,13 @@ Vector2? GetFirstCoordinatesFromInput(
                              userInput.Y < boardDim.Y &&
                              userInput.Y >= 0 &&
                              ticTacTwoBrain.GetGamePiece(userInput) == ticTacTwoBrain.ActivePieceType &&
-                             ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] >= 2,
+                             ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2,
                 "Coordinates must be within the bounds of the grid."
             )
             .AddExtraValidation(
                 userInput => ticTacTwoBrain.GetGamePiece(userInput) == EGamePieceType.Empty &&
-                             ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] < 2 ||
-                             ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] >= 2,
+                             ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) < 2 ||
+                             ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2,
                 "Chosen coordinates must be empty."
             )
             .AddExtraValidation(
@@ -167,7 +167,7 @@ Vector2? GetFirstCoordinatesFromInput(
                     GridStartPointY = ticTacTwoBrain.GridStartPoint.Y,
                 }),
                 "Save game.");
-    if (ticTacTwoBrain.PlayerPiecesPlacedCounter[ticTacTwoBrain.ActivePieceType] >= 2) {
+    if (ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
         AddGridMoveInput(inputHandler, new Vector2(1, 0), "R", "Move grid to right", ticTacTwoBrain);
         AddGridMoveInput(inputHandler, new Vector2(-1, 0), "L", "Move grid to Left", ticTacTwoBrain);
         AddGridMoveInput(inputHandler, new Vector2(0, -1), "U", "Move grid up", ticTacTwoBrain);
