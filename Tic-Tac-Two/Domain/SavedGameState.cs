@@ -1,6 +1,7 @@
+using GameBrain;
 using Shared;
 
-namespace GameBrain;
+namespace Domain;
 
 public record SavedGameState(
     EGamePieceType[][] GamePieces,

@@ -9,11 +9,6 @@ namespace DAL;
 public class AppDbContext : DbContext {
     private static readonly JsonSerializerOptions JsonSerializerOptions = new();
 
-    private static readonly ValueComparer<EGamePieceType[][]> ValueComparer = new(
-        (c1, c2) => c1.SequenceEqual(c2),
-        c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
-        c => c.ToArray());
-
     public DbSet<GameConfiguration> GameConfigurations { get; set; }
     public DbSet<SaveGame> SaveGames { get; set; }
 
@@ -23,18 +18,14 @@ public class AppDbContext : DbContext {
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         modelBuilder
             .Entity<SaveGame>()
-            .Property(saveGame => saveGame.GamePieces)
+            .Property(saveGame => saveGame.SavedGameState)
             .HasConversion(
                 v => JsonSerializer.Serialize(v, JsonSerializerOptions),
-                v => JsonSerializer.Deserialize<EGamePieceType[][]>(v, JsonSerializerOptions)!,
-                ValueComparer
+                v => JsonSerializer.Deserialize<SavedGameState>(v, JsonSerializerOptions)!
             );
         modelBuilder
             .Entity<SaveGame>()
-            .Property(saveGame => saveGame.GameConfig)
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, JsonSerializerOptions),
-                v => JsonSerializer.Deserialize<GameConfiguration>(v, JsonSerializerOptions)!
-            );
+            .HasOne(s => s.GameConfiguration)
+            .WithMany(gameConfiguration => gameConfiguration.SaveGames);
     }
 }

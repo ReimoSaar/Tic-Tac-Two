@@ -24,6 +24,7 @@ public class IndexModel : PageModel {
         if (!string.IsNullOrWhiteSpace(UserName)) {
             return RedirectToPage("./Home", new { userName = UserName });
         }
+        Error = "No username provided.";
         
         return Page();
     }

@@ -74,7 +74,7 @@ public static class GameConfigurationFactory {
                             int maxGridSize = Math.Min(boardDim.X, boardDim.Y) - 1;
                             return userInput.X <= maxGridSize && userInput.Y <= maxGridSize;
                         },
-                        $"Grid must be smaller than {Math.Min(boardDim.X, boardDim.Y)}."
+                        $"Number must be smaller than {Math.Min(boardDim.X, boardDim.Y)}."
                     )
                     .ReadLine()!;
                 int maxGamePieces = new InputHandler<int>(

@@ -1,4 +1,5 @@
-﻿using Shared;
+﻿using Domain;
+using Shared;
 
 namespace GameBrain;
 

@@ -1,20 +1,26 @@
 @page
 @model WebApp.Pages.Home
 
-Config Management
-<h1>New Game</h1>
+<h1 class="text-center">New Game</h1>
 
 <div class="row">
-    <div class="col-md-4">
-        <form method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="ConfigId" class="control-label"></label>
-                <select asp-for="ConfigId" class="form-select" asp-items="Model.ConfigSelectList"></select>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary"/>
-            </div>
-        </form>
+    <div class="col-sm-4 offset-sm-4">
+        <div class="d-flex flex-column">
+            <button type="button" onclick="this" class="btn btn-primary mb-2">Player VS Player</button>
+            <button type="button" class="btn btn-primary mb-2">Player VS AI</button>
+            <button type="button" class="btn btn-primary">AI VS AI</button>
+        </div>
     </div>
+    @* <div class="col-md-4"> *@
+    @* <form method="post"> *@
+    @*     <div asp-validation-summary="ModelOnly" class="text-danger"></div> *@
+    @*     <div class="form-group"> *@
+    @*         <label asp-for="ConfigId" class="control-label"></label> *@
+    @*         <select asp-for="ConfigId" class="form-select" asp-items="Model.ConfigSelectList"></select> *@
+    @*     </div> *@
+    @*     <div class="form-group"> *@
+    @*         <input type="submit" value="Create" class="btn btn-primary"/> *@
+    @*     </div> *@
+    @* </form> *@
+    @* </div> *@
 </div>

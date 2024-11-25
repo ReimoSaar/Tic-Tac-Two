@@ -35,26 +35,34 @@ namespace DAL.Migrations
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                    GameConfig = table.Column<string>(type: "TEXT", nullable: false),
-                    GamePieces = table.Column<string>(type: "TEXT", nullable: false),
-                    ActivePieceType = table.Column<int>(type: "INTEGER", nullable: false),
-                    GridStartPointX = table.Column<int>(type: "INTEGER", nullable: false),
-                    GridStartPointY = table.Column<int>(type: "INTEGER", nullable: false)
+                    SavedGameState = table.Column<string>(type: "TEXT", nullable: false),
+                    GameConfigurationForeignKey = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SaveGames", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SaveGames_GameConfigurations_GameConfigurationForeignKey",
+                        column: x => x.GameConfigurationForeignKey,
+                        principalTable: "GameConfigurations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SaveGames_GameConfigurationForeignKey",
+                table: "SaveGames",
+                column: "GameConfigurationForeignKey");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "GameConfigurations");
+                name: "SaveGames");
 
             migrationBuilder.DropTable(
-                name: "SaveGames");
+                name: "GameConfigurations");
         }
     }
 }

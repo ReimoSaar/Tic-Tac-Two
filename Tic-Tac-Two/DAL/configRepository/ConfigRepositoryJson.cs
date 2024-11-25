@@ -27,12 +27,12 @@ public class ConfigRepositoryJson : IConfigRepository{
 
     public void SaveConfiguration(GameConfiguration config) {
         var optionJsonStr = System.Text.Json.JsonSerializer.Serialize(config);
-        System.IO.File.WriteAllText(FileHelper.BasePath + config.Name + FileHelper.ConfigExtension,
+        File.WriteAllText(FileHelper.BasePath + config.Name + FileHelper.ConfigExtension,
             optionJsonStr);
     }
 
     private void CheckAndCreateInitialConfig() {
-        var data = System.IO.Directory.GetFiles(FileHelper.BasePath, "*" + FileHelper.ConfigExtension).ToList();
+        var data = Directory.GetFiles(FileHelper.BasePath, "*" + FileHelper.ConfigExtension).ToList();
         if (data.Count != 0) return;
         var hardcodedRepo = new ConfigRepositoryHardcoded();
         var optionNames = hardcodedRepo.GetConfigurationNames();

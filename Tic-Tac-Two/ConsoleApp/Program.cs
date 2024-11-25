@@ -15,6 +15,7 @@ bool isGameOver;
 if (!Directory.Exists(FileHelper.BasePath)) {
     Directory.CreateDirectory(FileHelper.BasePath);
 }
+
 var connectionString = $"Data Source={FileHelper.BasePath}app.db";
 var contextOptions = new DbContextOptionsBuilder<AppDbContext>()
     .UseSqlite(connectionString)
@@ -23,26 +24,23 @@ var contextOptions = new DbContextOptionsBuilder<AppDbContext>()
     .Options;
 using var ctx = new AppDbContext(contextOptions);
 ctx.Database.Migrate();
+SaveGame? saveGame;
 
 while (true) {
     isGameOver = false;
 
     GameConfiguration gameConfiguration = null!;
-    SavedGameState? savedGame = null;
     IGameRepository gameRepository = new GameRepositoryDb(ctx);
     IConfigRepository configRepository = new ConfigRepositoryDb(ctx);
+    saveGame = null;
 
     if (gameRepository.GetSaveGameNames().Count > 0) {
         new InputHandler<object>("What would you like to do?", null)
-            .AddExtraInput("N", () => gameConfiguration = GameConfigurationFactory.Create(configRepository), "New game.")
+            .AddExtraInput("N", () => gameConfiguration = GameConfigurationFactory.Create(configRepository),
+                "New game.")
             .AddExtraInput("C", () => {
-                var saveGame = SaveGameSelector.SelectSaveGame(gameRepository);
-                gameConfiguration = saveGame.GameConfig;
-                savedGame = new SavedGameState(
-                    saveGame.GamePieces,
-                    saveGame.ActivePieceType,
-                    new Vector2(saveGame.GridStartPointX, saveGame.GridStartPointY)
-                    );
+                saveGame = SaveGameSelector.SelectSaveGame(gameRepository);
+                gameConfiguration = saveGame.GameConfiguration;
             }, "Continue.")
             .ReadLine();
     }
@@ -53,7 +51,7 @@ while (true) {
     TicTacTwoBrain ticTacTwoBrain = new(
         new Vector2(gameConfiguration.BoardDimX, gameConfiguration.BoardDimY),
         new Vector2(gameConfiguration.GridDimX, gameConfiguration.GridDimY),
-        savedGame
+        saveGame?.SavedGameState
     );
 
     while (!isGameOver) {
@@ -96,8 +94,6 @@ while (true) {
         isGameOver = true;
     }
 }
-
-return;
 
 void AddGridMoveInput(
     InputHandler<Vector2> inputHandler,
@@ -158,14 +154,18 @@ Vector2? GetFirstCoordinatesFromInput(
                              ticTacTwoBrain.GetGamePiece(userInput) == EGamePieceType.Empty,
                 "Chosen coordinates must not contain other player pieces."
             )
-            .AddExtraInput("S", () => gameRepository.SaveGame(new SaveGame {
-                    Name = DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss"),
-                    GameConfig = gameConfiguration,
-                    GamePieces = ticTacTwoBrain.Board,
-                    ActivePieceType = ticTacTwoBrain.ActivePieceType,
-                    GridStartPointX = ticTacTwoBrain.GridStartPoint.X,
-                    GridStartPointY = ticTacTwoBrain.GridStartPoint.Y,
-                }),
+            .AddExtraInput("S", () => {
+                    saveGame ??= new SaveGame();
+                    saveGame.Name = DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss");
+                    saveGame.GameConfiguration = gameConfiguration;
+
+                    saveGame.SavedGameState = new SavedGameState(
+                        GamePieces: ticTacTwoBrain.Board,
+                        ActivePieceType: ticTacTwoBrain.ActivePieceType,
+                        GridStartPoint: ticTacTwoBrain.GridStartPoint
+                    );
+                    gameRepository.SaveGame(saveGame);
+                },
                 "Save game.");
     if (ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
         AddGridMoveInput(inputHandler, new Vector2(1, 0), "R", "Move grid to right", ticTacTwoBrain);

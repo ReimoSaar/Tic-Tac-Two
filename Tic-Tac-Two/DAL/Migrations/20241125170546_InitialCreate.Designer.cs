@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20241115144044_InitialCreate")]
+    [Migration("20241125170546_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -56,21 +56,7 @@ namespace DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("ActivePieceType")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("GameConfig")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("GamePieces")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("GridStartPointX")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("GridStartPointY")
+                    b.Property<int>("GameConfigurationForeignKey")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
@@ -78,9 +64,31 @@ namespace DAL.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("SavedGameState")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("GameConfigurationForeignKey");
+
                     b.ToTable("SaveGames");
+                });
+
+            modelBuilder.Entity("SaveGame", b =>
+                {
+                    b.HasOne("Domain.GameConfiguration", "GameConfiguration")
+                        .WithMany("SaveGames")
+                        .HasForeignKey("GameConfigurationForeignKey")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GameConfiguration");
+                });
+
+            modelBuilder.Entity("Domain.GameConfiguration", b =>
+                {
+                    b.Navigation("SaveGames");
                 });
 #pragma warning restore 612, 618
         }

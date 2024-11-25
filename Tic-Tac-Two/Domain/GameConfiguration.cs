@@ -1,6 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Shared;
 
 namespace Domain;
 
@@ -13,4 +11,5 @@ public class GameConfiguration {
     public int GridDimX { get; set; }
     public int GridDimY { get; set; }
     public int MaximumPiecesForPlayer { get; set; }
+    public List<SaveGame> SaveGames { get; set; } = null!;
 }
