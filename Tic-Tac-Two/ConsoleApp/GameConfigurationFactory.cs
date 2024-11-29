@@ -95,11 +95,8 @@ public static class GameConfigurationFactory {
                     GridDimY = gridDim.Y,
                     MaximumPiecesForPlayer = maxGamePieces
                 };
-
-                new InputHandler<object>("Would you like to save this configuration?", null)
-                    .AddExtraInput("Y", () => { configRepository.SaveConfiguration(gameConfiguration); }, "Yes")
-                    .AddExtraInput("N", () => { }, "No")
-                    .ReadLine();
+                
+                configRepository.SaveConfiguration(gameConfiguration);
             },
             "Custom tic-tac-two.").ReadLine();
         return gameConfiguration;
