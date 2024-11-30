@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20241125170546_InitialCreate")]
+    [Migration("20241129131652_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -50,7 +50,7 @@ namespace DAL.Migrations
                     b.ToTable("GameConfigurations");
                 });
 
-            modelBuilder.Entity("SaveGame", b =>
+            modelBuilder.Entity("Domain.SaveGame", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -59,13 +59,22 @@ namespace DAL.Migrations
                     b.Property<int>("GameConfigurationForeignKey")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("GameMode")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("OUser")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("SavedGameState")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("XUser")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -75,7 +84,7 @@ namespace DAL.Migrations
                     b.ToTable("SaveGames");
                 });
 
-            modelBuilder.Entity("SaveGame", b =>
+            modelBuilder.Entity("Domain.SaveGame", b =>
                 {
                     b.HasOne("Domain.GameConfiguration", "GameConfiguration")
                         .WithMany("SaveGames")

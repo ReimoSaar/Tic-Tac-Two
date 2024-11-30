@@ -35,6 +35,9 @@ namespace DAL.Migrations
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                    GameMode = table.Column<int>(type: "INTEGER", nullable: false),
+                    XUser = table.Column<string>(type: "TEXT", nullable: true),
+                    OUser = table.Column<string>(type: "TEXT", nullable: true),
                     SavedGameState = table.Column<string>(type: "TEXT", nullable: false),
                     GameConfigurationForeignKey = table.Column<int>(type: "INTEGER", nullable: false)
                 },

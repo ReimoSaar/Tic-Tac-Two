@@ -1,0 +1,66 @@
+@page
+@model WebApp.Pages.SaveGames.IndexModel
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-page="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.SaveGame[0].Name)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SaveGame[0].GameMode)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SaveGame[0].XUser)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SaveGame[0].OUser)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SaveGame[0].SavedGameState)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SaveGame[0].GameConfiguration)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.SaveGame) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.GameMode)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.XUser)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.OUser)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.SavedGameState)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.GameConfiguration.Name)
+            </td>
+            <td>
+                <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

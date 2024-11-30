@@ -1,29 +1,22 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using DAL;
+using Domain;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using DAL;
-using Domain;
 
-namespace WebApp.Pages.GameConfigurations
-{
-    public class IndexModel : PageModel
-    {
-        private readonly DAL.AppDbContext _context;
+namespace WebApp.Pages.GameConfigurations;
 
-        public IndexModel(DAL.AppDbContext context)
-        {
-            _context = context;
-        }
+public class IndexModel : AuthorizedPageModel {
+    private readonly AppDbContext _context;
 
-        public IList<GameConfiguration> GameConfiguration { get;set; } = default!;
+    public IndexModel(AppDbContext context) {
+        _context = context;
+    }
 
-        public async Task OnGetAsync()
-        {
-            GameConfiguration = await _context.GameConfigurations.ToListAsync();
-        }
+    public IList<GameConfiguration> GameConfiguration { get; set; } = default!;
+
+    public override async Task<IActionResult> OnGetAuthorized() {
+        GameConfiguration = await _context.GameConfigurations.ToListAsync();
+        return Page();
     }
 }

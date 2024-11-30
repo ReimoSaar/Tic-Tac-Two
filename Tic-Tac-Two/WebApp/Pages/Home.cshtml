@@ -6,9 +6,16 @@
 <div class="row">
     <div class="col-sm-4 offset-sm-4">
         <div class="d-flex flex-column">
-            <button type="button" onclick="this" class="btn btn-primary mb-2">Player VS Player</button>
-            <button type="button" class="btn btn-primary mb-2">Player VS AI</button>
-            <button type="button" class="btn btn-primary">AI VS AI</button>
+            @if (Model.MenuState == MenuState.Initial) {
+                <form method="post">
+                    <input type="hidden" asp-for="MenuState" value="@MenuState.CreateNewGame"/>
+                    <button type="submit" class="btn btn-primary mb-2">Create Game</button>
+                </form>
+                <button type="button" class="btn btn-primary mb-2">Join Game</button>
+            }
+            else if (Model.MenuState == MenuState.CreateNewGame) {
+                <button>Game mode</button>
+            }
         </div>
     </div>
     @* <div class="col-md-4"> *@
