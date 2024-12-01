@@ -49,5 +49,15 @@
       <UpToDateCheckInput Remove="Pages\GameConfigurations\Details.cshtml" />
       <UpToDateCheckInput Remove="Pages\GameConfigurations\Edit.cshtml" />
       <UpToDateCheckInput Remove="Pages\GameConfigurations\Index.cshtml" />
+      <UpToDateCheckInput Remove="Pages\SaveGames\Delete.cshtml" />
+      <UpToDateCheckInput Remove="Pages\SaveGames\Details.cshtml" />
+      <UpToDateCheckInput Remove="Pages\SaveGames\Edit.cshtml" />
+      <UpToDateCheckInput Remove="Pages\SaveGames\Index.cshtml" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Update="Pages\MenuState.cs">
+        <DependentUpon>Home.cshtml</DependentUpon>
+      </Compile>
     </ItemGroup>
 </Project>

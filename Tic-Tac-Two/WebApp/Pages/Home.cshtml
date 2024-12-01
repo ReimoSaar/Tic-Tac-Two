@@ -6,16 +6,12 @@
 <div class="row">
     <div class="col-sm-4 offset-sm-4">
         <div class="d-flex flex-column">
-            @if (Model.MenuState == MenuState.Initial) {
-                <form method="post">
-                    <input type="hidden" asp-for="MenuState" value="@MenuState.CreateNewGame"/>
-                    <button type="submit" class="btn btn-primary mb-2">Create Game</button>
-                </form>
-                <button type="button" class="btn btn-primary mb-2">Join Game</button>
-            }
-            else if (Model.MenuState == MenuState.CreateNewGame) {
-                <button>Game mode</button>
-            }
+            <a asp-page="/SaveGames/Create" asp-route-userName="@ViewData[Constants.Username]">
+                <button type="submit" class="w-100 btn btn-primary mb-2">Create Game</button>
+            </a>
+            <a asp-page="/SaveGames/Index" asp-route-userName="@ViewData[Constants.Username]">
+                <button type="button" class="w-100 btn btn-primary mb-2">Join Game</button>
+            </a>
         </div>
     </div>
     @* <div class="col-md-4"> *@

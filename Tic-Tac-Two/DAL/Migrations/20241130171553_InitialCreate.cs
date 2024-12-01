@@ -38,7 +38,7 @@ namespace DAL.Migrations
                     GameMode = table.Column<int>(type: "INTEGER", nullable: false),
                     XUser = table.Column<string>(type: "TEXT", nullable: true),
                     OUser = table.Column<string>(type: "TEXT", nullable: true),
-                    SavedGameState = table.Column<string>(type: "TEXT", nullable: false),
+                    SavedGameState = table.Column<string>(type: "TEXT", nullable: true),
                     GameConfigurationForeignKey = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>

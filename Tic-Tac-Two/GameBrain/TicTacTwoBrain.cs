@@ -83,6 +83,14 @@ public class TicTacTwoBrain {
         return count;
     }
 
+    public SavedGameState GetSavedGameState() {
+        return new SavedGameState(
+            GamePieces: Board,
+            ActivePieceType: ActivePieceType,
+            GridStartPoint: GridStartPoint
+        );
+    }
+
     private void SwitchGamePieceType() {
         CalculateWin();
         ActivePieceType = ActivePieceType == EGamePieceType.X ? EGamePieceType.O : EGamePieceType.X;

@@ -30,8 +30,10 @@ while (true) {
     isGameOver = false;
 
     GameConfiguration gameConfiguration = null!;
-    IGameRepository gameRepository = new GameRepositoryDb(ctx);
-    IConfigRepository configRepository = new ConfigRepositoryDb(ctx);
+    // IGameRepository gameRepository = new GameRepositoryDb(ctx);
+    IGameRepository gameRepository = new GameRepositoryJson();
+    // IConfigRepository configRepository = new ConfigRepositoryDb(ctx);
+    IConfigRepository configRepository = new ConfigRepositoryJson();
     saveGame = null;
 
     if (gameRepository.GetSaveGameNames().Count > 0) {
@@ -40,7 +42,7 @@ while (true) {
                 "New game.")
             .AddExtraInput("C", () => {
                 saveGame = SaveGameSelector.SelectSaveGame(gameRepository);
-                gameConfiguration = saveGame.GameConfiguration;
+                gameConfiguration = saveGame.GameConfiguration!;
             }, "Continue.")
             .ReadLine();
     }
@@ -159,11 +161,7 @@ Vector2? GetFirstCoordinatesFromInput(
                     saveGame.Name = DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss");
                     saveGame.GameConfiguration = gameConfiguration;
 
-                    saveGame.SavedGameState = new SavedGameState(
-                        GamePieces: ticTacTwoBrain.Board,
-                        ActivePieceType: ticTacTwoBrain.ActivePieceType,
-                        GridStartPoint: ticTacTwoBrain.GridStartPoint
-                    );
+                    saveGame.SavedGameState = ticTacTwoBrain.GetSavedGameState();
                     gameRepository.SaveGame(saveGame);
                 },
                 "Save game.");

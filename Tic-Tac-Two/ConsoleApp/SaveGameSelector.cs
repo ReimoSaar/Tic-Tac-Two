@@ -15,7 +15,7 @@ public static class SaveGameSelector {
             inputHandler.AddExtraInput(
                 i.ToString(),
                 () => { saveGame = save; },
-                $"{save.GameConfiguration.Name} {save.Name}"
+                $"{save.GameConfiguration!.Name} {save.Name}"
             );
         }
 

@@ -11,8 +11,8 @@ public class SaveGame {
     public GameMode GameMode { get; set; }
     public string? XUser { get; set; }
     public string? OUser { get; set; }
-    public SavedGameState SavedGameState { get; set; } = null!;
+    public SavedGameState? SavedGameState { get; set; }
     public int GameConfigurationForeignKey { get; set; }
     [ForeignKey("GameConfigurationForeignKey")]
-    public GameConfiguration GameConfiguration { get; set; } = null!;
+    public GameConfiguration? GameConfiguration { get; set; }
 }

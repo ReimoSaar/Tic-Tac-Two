@@ -1,49 +1,34 @@
 @page
+@using global::Shared
 @model WebApp.Pages.SaveGames.CreateModel
 
-        @{
-        ViewData["Title"] = "Create";
-        }
-        
-        <h1>Create</h1>
-        
-    <h4>SaveGame</h4>
-    <hr />
-    <div class="row">
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>SaveGame</h4>
+<hr/>
+<div class="row">
     <div class="col-md-4">
-    <form method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="SaveGame.Name" class="control-label"></label>
-                <input asp-for="SaveGame.Name" class="form-control" />
-                <span asp-validation-for="SaveGame.Name" class="text-danger"></span>
-            </div>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input hidden asp-for="SaveGame.Name" value="@DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss")"/>
+            <input hidden asp-for="SaveGame.GameConfigurationForeignKey" value="0"/>
             <div class="form-group">
                 <label asp-for="SaveGame.GameMode" class="control-label"></label>
-                <select asp-for="SaveGame.GameMode" class="form-control"></select>
+                <select asp-for="SaveGame.GameMode" class="form-control"
+                        asp-items="Html.GetEnumSelectList<GameMode>()"></select>
                 <span asp-validation-for="SaveGame.GameMode" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="SaveGame.XUser" class="control-label"></label>
-                <input asp-for="SaveGame.XUser" class="form-control" />
-                <span asp-validation-for="SaveGame.XUser" class="text-danger"></span>
+                <label asp-for="GameConfigurationName" class="control-label"></label>
+                <select asp-for="GameConfigurationName" class="form-control"
+                        asp-items="ViewBag.GameConfigurationName"></select>
             </div>
             <div class="form-group">
-                <label asp-for="SaveGame.OUser" class="control-label"></label>
-                <input asp-for="SaveGame.OUser" class="form-control" />
-                <span asp-validation-for="SaveGame.OUser" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SaveGame.SavedGameState" class="control-label"></label>
-                <input asp-for="SaveGame.SavedGameState" class="form-control" />
-                <span asp-validation-for="SaveGame.SavedGameState" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SaveGame.GameConfigurationForeignKey" class="control-label"></label>
-                <select asp-for="SaveGame.GameConfigurationForeignKey" class ="form-control" asp-items="ViewBag.GameConfigurationForeignKey"></select>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+                <input type="submit" value="Play" class="btn btn-primary"/>
             </div>
         </form>
     </div>
@@ -54,5 +39,5 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
 }

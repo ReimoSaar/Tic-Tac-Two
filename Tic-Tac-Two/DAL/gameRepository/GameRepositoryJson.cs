@@ -31,7 +31,7 @@ public class GameRepositoryJson : IGameRepository {
         else {
             Directory
                 .GetFiles(FileHelper.BasePath, "*" + FileHelper.GameExtension)
-                .Where(path => path.Contains($"{saveGame.Id}{FileHelper.GameExtension}"))
+                .Where(path => path.Contains($".{saveGame.Id}{FileHelper.GameExtension}"))
                 .ToList()
                 .ForEach(File.Delete);
         }
@@ -42,6 +42,15 @@ public class GameRepositoryJson : IGameRepository {
 
     public SaveGame GetSaveGameByName(string saveGameName) {
         var saveGameJsonStr = File.ReadAllText($"{FileHelper.BasePath}{saveGameName}{FileHelper.GameExtension}");
+        var saveGame = System.Text.Json.JsonSerializer.Deserialize<SaveGame>(saveGameJsonStr);
+        return saveGame!;
+    }
+
+    public SaveGame GetSaveGameById(int id) {
+        string filePath = Directory
+            .GetFiles(FileHelper.BasePath, "*" + FileHelper.GameExtension)
+            .First(path => path.Contains($".{id}{FileHelper.GameExtension}"));
+        var saveGameJsonStr = File.ReadAllText(filePath);
         var saveGame = System.Text.Json.JsonSerializer.Deserialize<SaveGame>(saveGameJsonStr);
         return saveGame!;
     }

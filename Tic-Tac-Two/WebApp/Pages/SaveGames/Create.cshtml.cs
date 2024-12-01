@@ -1,45 +1,45 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using DAL;
+using DAL.configRepository;
+using DAL.gameRepository;
 using Domain;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace WebApp.Pages.SaveGames
-{
-    public class CreateModel : PageModel
-    {
-        private readonly DAL.AppDbContext _context;
+namespace WebApp.Pages.SaveGames {
+    public class CreateModel : AuthenticatedPageModel {
+        private readonly IGameRepository _gameRepository;
+        private readonly IConfigRepository _configRepository;
 
-        public CreateModel(DAL.AppDbContext context)
-        {
-            _context = context;
+        public CreateModel(IGameRepository gameGameRepository, IConfigRepository configRepository) {
+            _gameRepository = gameGameRepository;
+            _configRepository = configRepository;
         }
 
-        public IActionResult OnGet()
-        {
-        ViewData["GameConfigurationForeignKey"] = new SelectList(_context.GameConfigurations, "Id", "Name");
+        public override async Task<IActionResult> OnGetAuthenticated() {
+            List<string> configNames = _configRepository.GetConfigurationNames();
+            List<GameConfiguration> gameConfigs = configNames
+                .Select(configName => _configRepository.GetConfigurationByName(configName))
+                .ToList();
+            ViewData["GameConfigurationName"] = new SelectList(gameConfigs, "Name", "Name");
             return Page();
         }
 
         [BindProperty]
         public SaveGame SaveGame { get; set; } = default!;
 
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
-            {
-                return Page();
+        [BindProperty]
+        public string GameConfigurationName { get; set; } = default!;
+
+        public Task<IActionResult> OnPostAsync() {
+            if (!ModelState.IsValid) {
+                return Task.FromResult<IActionResult>(Page());
             }
 
-            _context.SaveGames.Add(SaveGame);
-            await _context.SaveChangesAsync();
+            GameConfiguration config = _configRepository.GetConfigurationByName(GameConfigurationName);
+            SaveGame.GameConfiguration = config;
 
-            return RedirectToPage("./Index");
+            _gameRepository.SaveGame(SaveGame);
+
+            return Task.FromResult<IActionResult>(RedirectToPage("/TicTacTwo/JoinGame", new { userName = UserName, saveGameId = SaveGame.Id }));
         }
     }
 }

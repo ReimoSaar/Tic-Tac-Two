@@ -68,7 +68,6 @@ namespace DAL.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SavedGameState")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("XUser")

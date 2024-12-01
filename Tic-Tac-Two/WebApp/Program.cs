@@ -1,5 +1,6 @@
 using DAL;
 using DAL.configRepository;
+using DAL.gameRepository;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 connectionString = connectionString.Replace("<%location%>", FileHelper.BasePath);
 
 builder.Services.AddScoped<IConfigRepository, ConfigRepositoryDb>();
+builder.Services.AddScoped<IGameRepository, GameRepositoryDb>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));

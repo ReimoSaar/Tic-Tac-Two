@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20241129131652_InitialCreate")]
+    [Migration("20241130171553_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -71,7 +71,6 @@ namespace DAL.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SavedGameState")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("XUser")

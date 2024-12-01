@@ -29,4 +29,13 @@ public class GameRepositoryDb(AppDbContext dbContext) : IGameRepository {
         saveGame.GameConfiguration = gameConfiguration;
         return saveGame;
     }
+
+    public SaveGame GetSaveGameById(int id) {
+        SaveGame saveGame = dbContext.SaveGames
+            .First(saveGame => saveGame.Id == id);
+        GameConfiguration gameConfiguration = dbContext.GameConfigurations
+            .First(gameConfig => gameConfig.Id == saveGame.GameConfigurationForeignKey);
+        saveGame.GameConfiguration = gameConfiguration;
+        return saveGame;
+    }
 }

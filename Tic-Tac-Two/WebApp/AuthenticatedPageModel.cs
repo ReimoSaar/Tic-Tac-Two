@@ -3,18 +3,18 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace WebApp;
 
-public abstract class AuthorizedPageModel : PageModel {
+public abstract class AuthenticatedPageModel : PageModel {
     
     [BindProperty(SupportsGet = true)]
     public string UserName { get; set; } = default!;
     
-    public abstract Task<IActionResult> OnGetAuthorized();
+    public abstract Task<IActionResult> OnGetAuthenticated();
 
-    public async Task<IActionResult> OnGetAsync(int? id) {
+    public async Task<IActionResult> OnGetAsync() {
         if (string.IsNullOrEmpty(UserName)) {
             return RedirectToPage("/Index", new { error = "No username provided." });
         }
         ViewData[Constants.Username] = UserName;
-        return await OnGetAuthorized();
+        return await OnGetAuthenticated();
     }
 }
