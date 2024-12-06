@@ -8,10 +8,10 @@ public class TicTacTwoBrain {
 
     public Vector2 GridStartPoint { get; private set; }
 
+    private readonly SaveGame? _saveGame;
+    private readonly GameConfiguration _gameConfiguration;
     private readonly Vector2 _gridDim;
     private readonly EGamePieceType[][] _board;
-    public bool XHasWon { get; private set; }
-    public bool OHasWon { get; private set; }
     public Vector2 GridEndPoint => GridStartPoint + _gridDim - new Vector2(1, 1);
     public Vector2 BoardSize => new(_board.Length, _board[0].Length);
 
@@ -31,17 +31,19 @@ public class TicTacTwoBrain {
     }
 
     public TicTacTwoBrain(
-        Vector2 boardDim,
-        Vector2 gridDim,
-        SavedGameState? savedGame
+        GameConfiguration gameConfiguration,
+        SaveGame? saveGame
     ) {
-        _gridDim = gridDim;
-        if (savedGame != null) {
-            _board = savedGame.GamePieces;
-            GridStartPoint = savedGame.GridStartPoint;
-            ActivePieceType = savedGame.ActivePieceType;
+        _gridDim = new Vector2(gameConfiguration.GridDimX, gameConfiguration.GridDimY);
+        _gameConfiguration = gameConfiguration;
+        _saveGame = saveGame;
+        if (saveGame?.SavedGameState != null) {
+            _board = saveGame.SavedGameState.GamePieces;
+            GridStartPoint = saveGame.SavedGameState.GridStartPoint;
+            ActivePieceType = saveGame.SavedGameState.ActivePieceType;
         }
         else {
+            Vector2 boardDim = new Vector2(gameConfiguration.BoardDimX, gameConfiguration.BoardDimY);
             _board = CreateBoard(boardDim);
             GridStartPoint = CalculateGridStartPoint();
         }
@@ -52,21 +54,24 @@ public class TicTacTwoBrain {
                GridEndPoint.X >= gamePieceCoordinate.X && GridEndPoint.Y >= gamePieceCoordinate.Y;
     }
 
-    public void MakeAMove(Vector2 newGamePieceCoordinate) {
+    public void MakeAMove(Vector2 newGamePieceCoordinate, string? userName = null) {
+        ValidateUsername(userName);
+        if (GetGamePiece(newGamePieceCoordinate) != EGamePieceType.Empty ||
+            GetPlacedGamePiecesCount(ActivePieceType) >= _gameConfiguration!.MaximumPiecesForPlayer) {
+            throw new Exception("Cannot make a move on a game board.");
+        }
+
         SetGamePiece(newGamePieceCoordinate, ActivePieceType);
         SwitchGamePieceType();
     }
 
-    public void MakeAMove(Vector2 oldGamePieceCoordinate, Vector2 newGamePieceCoordinate) {
+    public void MakeAMove(Vector2 oldGamePieceCoordinate, Vector2 newGamePieceCoordinate, string? userName = null) {
+        MakeAMove(newGamePieceCoordinate, userName);
         SetGamePiece(oldGamePieceCoordinate, EGamePieceType.Empty);
-        MakeAMove(newGamePieceCoordinate);
     }
 
-    public EGamePieceType GetGamePiece(Vector2 gamePieceCoordinate) {
-        return _board[gamePieceCoordinate.X][gamePieceCoordinate.Y];
-    }
-
-    public void MoveGrid(Vector2 direction) {
+    public void MoveGrid(Vector2 direction, string? userName = null) {
+        ValidateUsername(userName);
         GridStartPoint += direction;
         SwitchGamePieceType();
     }
@@ -80,6 +85,7 @@ public class TicTacTwoBrain {
                 }
             }
         }
+
         return count;
     }
 
@@ -90,14 +96,21 @@ public class TicTacTwoBrain {
             GridStartPoint: GridStartPoint
         );
     }
+    
+    public WinResponse CalculateWin() {
+        return new WinCalculator(this, _gameConfiguration).CalculateWin();
+    }
 
     private void SwitchGamePieceType() {
-        CalculateWin();
         ActivePieceType = ActivePieceType == EGamePieceType.X ? EGamePieceType.O : EGamePieceType.X;
     }
 
     private void SetGamePiece(Vector2 gamePieceCoordinate, EGamePieceType gamePieceType) {
         _board[gamePieceCoordinate.X][gamePieceCoordinate.Y] = gamePieceType;
+    }
+
+    public EGamePieceType GetGamePiece(Vector2 gamePieceCoordinate) {
+        return _board[gamePieceCoordinate.X][gamePieceCoordinate.Y];
     }
 
     private EGamePieceType[][] CreateBoard(Vector2 boardDim) {
@@ -112,113 +125,26 @@ public class TicTacTwoBrain {
         return board;
     }
 
-    private void CalculateWin() {
-        CalculateWinVertically();
-        CalculateWinHorizontally();
-        if (_gridDim.X == _gridDim.Y) {
-            CalculateWinDiagonallyStartingUpLeft();
-            CalculateWinDiagonallyStartingUpRight();
-        }
-    }
-
-    private void CalculateWinVertically() {
-        for (var x = GridStartPoint.X; x <= GridEndPoint.X; x++) {
-            EGamePieceType firstPiece = GetGamePiece(new Vector2(x, GridStartPoint.Y));
-            if (firstPiece == EGamePieceType.Empty) {
-                continue;
-            }
-
-            bool isAWin = true;
-            for (var y = GridStartPoint.Y + 1; y <= GridEndPoint.Y; y++) {
-                EGamePieceType activePiece = GetGamePiece(new Vector2(x, y));
-                if (firstPiece != activePiece) {
-                    isAWin = false;
-                }
-            }
-
-            if (!isAWin) continue;
-            if (firstPiece == EGamePieceType.X) {
-                XHasWon = true;
-            }
-            else {
-                OHasWon = true;
-            }
-        }
-    }
-
-    private void CalculateWinHorizontally() {
-        for (var y = GridStartPoint.Y; y <= GridEndPoint.Y; y++) {
-            EGamePieceType firstPiece = GetGamePiece(new Vector2(GridStartPoint.X, y));
-            if (firstPiece == EGamePieceType.Empty) {
-                continue;
-            }
-
-            bool isAWin = true;
-            for (var x = GridStartPoint.X + 1; x <= GridEndPoint.X; x++) {
-                EGamePieceType activePiece = GetGamePiece(new Vector2(x, y));
-                if (firstPiece != activePiece) {
-                    isAWin = false;
-                }
-            }
-
-            if (!isAWin) continue;
-            if (firstPiece == EGamePieceType.X) {
-                XHasWon = true;
-            }
-            else {
-                OHasWon = true;
-            }
-        }
-    }
-
-    private void CalculateWinDiagonallyStartingUpLeft() {
-        EGamePieceType firstPiece = GetGamePiece(new Vector2(GridStartPoint.X, GridStartPoint.Y));
-        if (firstPiece == EGamePieceType.Empty) {
-            return;
-        }
-
-        bool isAWin = true;
-        for (int i = 1; i < _gridDim.X; i++) {
-            EGamePieceType activePiece = GetGamePiece(new Vector2(GridStartPoint.X + i, GridStartPoint.Y + i));
-            if (firstPiece != activePiece) {
-                isAWin = false;
-            }
-        }
-
-        if (!isAWin) return;
-        if (firstPiece == EGamePieceType.X) {
-            XHasWon = true;
-        }
-        else {
-            OHasWon = true;
-        }
-    }
-
-    private void CalculateWinDiagonallyStartingUpRight() {
-        EGamePieceType firstPiece = GetGamePiece(new Vector2(GridEndPoint.X, GridStartPoint.Y));
-        if (firstPiece == EGamePieceType.Empty) {
-            return;
-        }
-
-        bool isAWin = true;
-        for (int i = 1; i < _gridDim.X; i++) {
-            EGamePieceType activePiece = GetGamePiece(new Vector2(GridEndPoint.X - i, GridStartPoint.Y + i));
-            if (firstPiece != activePiece) {
-                isAWin = false;
-            }
-        }
-
-        if (!isAWin) return;
-        if (firstPiece == EGamePieceType.X) {
-            XHasWon = true;
-        }
-        else {
-            OHasWon = true;
-        }
-    }
-
     private Vector2 CalculateGridStartPoint() {
         var boardGridSizeDiff = new Vector2(BoardSize.X, BoardSize.Y) - _gridDim;
         return boardGridSizeDiff / 2;
+    }
+
+    private void ValidateUsername(string? username) {
+        if (_saveGame?.GameMode != GameMode.Multiplayer) {
+            return;
+        }
+
+        string targetUserName = null!;
+        if (ActivePieceType == EGamePieceType.X) {
+            targetUserName = _saveGame.XUser!;
+        }
+        else if (ActivePieceType == EGamePieceType.O) {
+            targetUserName = _saveGame.OUser!;
+        }
+
+        if (targetUserName != username) {
+            throw new Exception($"Invalid username: {username}");
+        }
     }
 }

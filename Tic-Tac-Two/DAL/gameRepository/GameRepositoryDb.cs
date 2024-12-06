@@ -23,19 +23,15 @@ public class GameRepositoryDb(AppDbContext dbContext) : IGameRepository {
 
     public SaveGame GetSaveGameByName(string gameSaveName) {
         SaveGame saveGame = dbContext.SaveGames
+            .Include(saveGame => saveGame.GameConfiguration)
             .First(saveGame => saveGame.Name == gameSaveName);
-        GameConfiguration gameConfiguration = dbContext.GameConfigurations
-            .First(gameConfig => gameConfig.Id == saveGame.GameConfigurationForeignKey);
-        saveGame.GameConfiguration = gameConfiguration;
         return saveGame;
     }
 
     public SaveGame GetSaveGameById(int id) {
         SaveGame saveGame = dbContext.SaveGames
+            .Include(saveGame => saveGame.GameConfiguration)
             .First(saveGame => saveGame.Id == id);
-        GameConfiguration gameConfiguration = dbContext.GameConfigurations
-            .First(gameConfig => gameConfig.Id == saveGame.GameConfigurationForeignKey);
-        saveGame.GameConfiguration = gameConfiguration;
         return saveGame;
     }
 }

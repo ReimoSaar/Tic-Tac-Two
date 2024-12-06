@@ -51,9 +51,8 @@ while (true) {
     }
 
     TicTacTwoBrain ticTacTwoBrain = new(
-        new Vector2(gameConfiguration.BoardDimX, gameConfiguration.BoardDimY),
-        new Vector2(gameConfiguration.GridDimX, gameConfiguration.GridDimY),
-        saveGame?.SavedGameState
+        gameConfiguration,
+        saveGame
     );
 
     while (!isGameOver) {
@@ -77,17 +76,19 @@ while (true) {
             }
         }
 
-        if (!ticTacTwoBrain.XHasWon && !ticTacTwoBrain.OHasWon) {
+        WinResponse winResponse = ticTacTwoBrain.CalculateWin();
+
+        if (!winResponse.XHasWon && !winResponse.OHasWon) {
             continue;
         }
 
-        if (ticTacTwoBrain.XHasWon && ticTacTwoBrain.OHasWon) {
+        if (winResponse.XHasWon && winResponse.OHasWon) {
             Console.WriteLine("It's a tie!");
         }
-        else if (ticTacTwoBrain.XHasWon) {
+        else if (winResponse.XHasWon) {
             Console.WriteLine("X has won the game!");
         }
-        else if (ticTacTwoBrain.OHasWon) {
+        else if (winResponse.OHasWon) {
             Console.WriteLine("O has won the game!");
         }
 

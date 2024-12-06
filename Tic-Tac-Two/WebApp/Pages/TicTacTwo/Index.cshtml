@@ -1,17 +1,48 @@
 @page
 @using GameBrain
 @using global::Shared
-@using Microsoft.EntityFrameworkCore.Metadata.Internal
 @model WebApp.Pages.TicTacTwo.Index
 
 <h1 class="text-center">Game configuration name: @Model.GameConfig.Name</h1>
+@if (!Model.AllPlayersJoined()) {
+    <h2 class="text-center">Waiting for player to join...</h2>
+}
+else if (Model.IsSpectating()) {
+    <h2 class="text-center">Spectating</h2>
+}
+@if (Model.IsGameWon()) {
+    @if (Model.WinResponse is { XHasWon: true, OHasWon: true }) {
+        <h2 class="text-center">
+            It's a tie!
+        </h2>
+    }
+    else if (Model.WinResponse.XHasWon) {
+        <h2 class="text-center">
+            X has won the game!
+        </h2>
+    }
+    else {
+        <h2 class="text-center">
+            O has won the game!
+        </h2>
+    }
+}
+else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
+    <h2 class="text-center">Waiting for @Model.GetActivePlayerUserName() to make a move...</h2>
+}
 
 <div class="d-flex justify-content-center">
     @for (int x = 0; x < Model.TicTacTwoBrain.Board.Length; x++) {
         <div class="d-flex flex-column">
             @for (int y = 0; y < Model.TicTacTwoBrain.Board[x].Length; y++) {
-                
-                @if (Model.TicTacTwoBrain.Board[x][y] == EGamePieceType.Empty) {
+                @if (
+                    Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) == EGamePieceType.Empty &&
+                    Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) &&
+                    !Model.IsGameWon() &&
+                    (Model.SaveGame.GameMode != GameMode.Multiplayer ||
+                     Model.AllPlayersJoined() &&
+                     Model.IsYourTurn())
+                ) {
                     <a
                         asp-route-targetX=@x
                         asp-route-targetY=@y
@@ -25,7 +56,11 @@
                     <div
                         style="width: 50px; height: 50px; border: 3px solid !important"
                         class="d-flex justify-content-center align-items-center @(Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) ? "bg-warning" : "")">
-                        <div style="font-size: 35px">@Model.TicTacTwoBrain.Board[x][y].ToString()</div>
+                        <div style="font-size: 35px">
+                            @if (Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) != EGamePieceType.Empty) {
+                                @Model.TicTacTwoBrain.Board[x][y].ToString()
+                            }
+                        </div>
                     </div>
                 }
             }

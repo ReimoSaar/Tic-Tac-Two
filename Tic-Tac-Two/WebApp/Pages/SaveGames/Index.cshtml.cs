@@ -1,30 +1,26 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using DAL;
+using DAL.gameRepository;
+using Domain;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using DAL;
-using Domain;
 
-namespace WebApp.Pages.SaveGames
-{
-    public class IndexModel : PageModel
-    {
-        private readonly DAL.AppDbContext _context;
+namespace WebApp.Pages.SaveGames {
+    public class IndexModel : AuthenticatedPageModel {
+        private readonly AppDbContext _context;
+        private readonly IGameRepository _gameRepository;
 
-        public IndexModel(DAL.AppDbContext context)
-        {
+        public IndexModel(AppDbContext context, IGameRepository gameRepository) {
             _context = context;
+            _gameRepository = gameRepository;
         }
 
-        public IList<SaveGame> SaveGame { get;set; } = default!;
+        public IList<SaveGame> SaveGames { get; set; } = default!;
 
-        public async Task OnGetAsync()
-        {
-            SaveGame = await _context.SaveGames
-                .Include(s => s.GameConfiguration).ToListAsync();
+        public override async Task<IActionResult> OnGetAuthenticated() {
+            List<string> saveGameNames = _gameRepository.GetSaveGameNames();
+            SaveGames = saveGameNames.Select(saveGameName => _gameRepository.GetSaveGameByName(saveGameName)).ToList();
+            return Page();
         }
     }
 }
