@@ -12,6 +12,18 @@ public class Index : AuthenticatedPageModel {
     public SaveGame SaveGame = null!;
     public GameConfiguration GameConfig = null!;
     public WinResponse WinResponse = null!;
+
+    public readonly Dictionary<string, Vector2> GridMoveDirections = new() {
+        ["UL"] = new Vector2(-1, -1),
+        ["U"] = new Vector2(0, -1),
+        ["UR"] = new Vector2(1, -1),
+        ["L"] = new Vector2(-1, 0),
+        ["R"] = new Vector2(1, 0),
+        ["DL"] = new Vector2(-1, 1),
+        ["D"] = new Vector2(0, 1),
+        ["DR"] = new Vector2(1, 1)
+    };
+
     private IGameRepository _gameRepository;
 
     public Index(IGameRepository gameRepository) {
@@ -33,6 +45,12 @@ public class Index : AuthenticatedPageModel {
     [BindProperty(SupportsGet = true)]
     public int? SourceY { get; set; }
 
+    [BindProperty(SupportsGet = true)]
+    public int? GridMoveX { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public int? GridMoveY { get; set; }
+
     public override async Task<IActionResult> OnGetAuthenticated() {
         SaveGame = _gameRepository.GetSaveGameById(SaveGameId);
         GameConfig = SaveGame.GameConfiguration!;
@@ -41,11 +59,32 @@ public class Index : AuthenticatedPageModel {
             SaveGame
         );
         WinResponse = TicTacTwoBrain.CalculateWin();
+        if (WinResponse.XHasWon || WinResponse.OHasWon) {
+            return Page();
+        }
+
+        if (GridMoveX != null && GridMoveY != null) {
+            TicTacTwoBrain.MoveGrid(new Vector2(GridMoveX.Value, GridMoveY.Value), UserName);
+            SaveCurrentGame();
+            return RedirectToPage(new { userName = UserName, saveGameId = SaveGameId });
+        }
+
         if (TargetX != null && TargetY != null) {
-            TicTacTwoBrain.MakeAMove(new Vector2(TargetX.Value, TargetY.Value), UserName);
-            SaveGame.SavedGameState = TicTacTwoBrain.GetSavedGameState();
-            SaveGame.Name = DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss");
-            _gameRepository.SaveGame(SaveGame);
+            if (SourceX != null && SourceY != null) {
+                TicTacTwoBrain.MakeAMove(
+                    new Vector2(SourceX.Value, SourceY.Value),
+                    new Vector2(TargetX.Value, TargetY.Value),
+                    UserName
+                );
+            }
+            else {
+                TicTacTwoBrain.MakeAMove(
+                    new Vector2(TargetX.Value, TargetY.Value),
+                    UserName
+                );
+            }
+
+            SaveCurrentGame();
             return RedirectToPage(new { userName = UserName, saveGameId = SaveGameId });
         }
 
@@ -64,6 +103,7 @@ public class Index : AuthenticatedPageModel {
         if (SaveGame.SavedGameState?.ActivePieceType == EGamePieceType.O) {
             return SaveGame.OUser == UserName;
         }
+
         return false;
     }
 
@@ -77,5 +117,11 @@ public class Index : AuthenticatedPageModel {
 
     public bool IsGameWon() {
         return WinResponse.XHasWon || WinResponse.OHasWon;
+    }
+
+    private void SaveCurrentGame() {
+        SaveGame.SavedGameState = TicTacTwoBrain.GetSavedGameState();
+        SaveGame.Name = DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss");
+        _gameRepository.SaveGame(SaveGame);
     }
 }

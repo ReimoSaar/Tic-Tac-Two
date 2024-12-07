@@ -31,6 +31,8 @@ else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
     <h2 class="text-center">Waiting for @Model.GetActivePlayerUserName() to make a move...</h2>
 }
 
+<h5 class="text-center">Active game piece: @Model.TicTacTwoBrain.ActivePieceType.ToString()</h5>
+
 <div class="d-flex justify-content-center">
     @for (int x = 0; x < Model.TicTacTwoBrain.Board.Length; x++) {
         <div class="d-flex flex-column">
@@ -39,6 +41,7 @@ else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
                     Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) == EGamePieceType.Empty &&
                     Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) &&
                     !Model.IsGameWon() &&
+                    !Model.TicTacTwoBrain.IsMaximumGamePieceCountReached() &&
                     (Model.SaveGame.GameMode != GameMode.Multiplayer ||
                      Model.AllPlayersJoined() &&
                      Model.IsYourTurn())
@@ -70,18 +73,33 @@ else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
 <div class="d-flex justify-content-center mt-5">
     <div class="flex-column" style="width: 16em">
         <div class="row justify-content-between mb-3">
-            <button style="width: 5em; height: 5em;" class="col-4 btn btn-primary">UL</button>
-            <button style="width: 5em; height: 5em;" class="col-4 btn btn-primary">U</button>
-            <button style="width: 5em; height: 5em;" class="col-4 btn btn-primary">UR</button>
-        </div>
-        <div class="row justify-content-between mb-3">
-            <button style="width: 5em; height: 5em;" class="col-4 btn btn-primary">L</button>
-            <button style="width: 5em; height: 5em;" class="col-4 btn btn-primary">R</button>
-        </div>
-        <div class="row justify-content-between">
-            <button style="width: 5em; height: 5em;" class="col-4 btn btn-primary">DL</button>
-            <button style="width: 5em; height: 5em;" class="col-4 btn btn-primary">D</button>
-            <button style="width: 5em; height: 5em;" class="col-4 btn btn-primary">DR</button>
+            @foreach (var gridMoveDirection in Model.GridMoveDirections) {
+                string styleClass = gridMoveDirection.Key == "R" ? "mb-2 offset-4 col-4" : "mb-2 col-4";
+                if (
+                    Model.TicTacTwoBrain.IsValidGridMove(gridMoveDirection.Value) &&
+                    !Model.IsGameWon() &&
+                    (Model.SaveGame.GameMode != GameMode.Multiplayer ||
+                     Model.AllPlayersJoined() &&
+                     Model.IsYourTurn())
+                ) {
+                    <a
+                        class="@styleClass"
+                        asp-route-userName=@Model.UserName
+                        asp-route-saveGameId=@Model.SaveGameId
+                        asp-route-gridMoveX=@gridMoveDirection.Value.X
+                        asp-route-gridMoveY=@gridMoveDirection.Value.Y>
+                        <button style="width: 5em; height: 5em;" class="btn btn-primary">@gridMoveDirection.Key</button>
+                    </a>
+                }
+                else {
+                    <a
+                        class="@styleClass"
+                    >
+                        <button style="width: 5em; height: 5em;" disabled
+                                class="btn btn-primary">@gridMoveDirection.Key</button>
+                    </a>
+                }
+            }
         </div>
     </div>
 </div>

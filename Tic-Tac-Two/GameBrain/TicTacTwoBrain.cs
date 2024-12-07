@@ -54,10 +54,10 @@ public class TicTacTwoBrain {
                GridEndPoint.X >= gamePieceCoordinate.X && GridEndPoint.Y >= gamePieceCoordinate.Y;
     }
 
-    public void MakeAMove(Vector2 newGamePieceCoordinate, string? userName = null) {
+    public void MakeAMove(Vector2 newGamePieceCoordinate, string? userName = null, bool replacePiece = false) {
         ValidateUsername(userName);
         if (GetGamePiece(newGamePieceCoordinate) != EGamePieceType.Empty ||
-            GetPlacedGamePiecesCount(ActivePieceType) >= _gameConfiguration!.MaximumPiecesForPlayer) {
+            replacePiece == false && IsMaximumGamePieceCountReached()) {
             throw new Exception("Cannot make a move on a game board.");
         }
 
@@ -66,7 +66,13 @@ public class TicTacTwoBrain {
     }
 
     public void MakeAMove(Vector2 oldGamePieceCoordinate, Vector2 newGamePieceCoordinate, string? userName = null) {
-        MakeAMove(newGamePieceCoordinate, userName);
+        if (!IsMinimumGamePieceCountReached()) {
+            throw new Exception("Not enough game pieces placed.");
+        }
+        if (GetGamePiece(oldGamePieceCoordinate) != ActivePieceType) {
+            throw new Exception("Invalid old game piece coordinate.");
+        }
+        MakeAMove(newGamePieceCoordinate, userName, true);
         SetGamePiece(oldGamePieceCoordinate, EGamePieceType.Empty);
     }
 
@@ -74,6 +80,7 @@ public class TicTacTwoBrain {
         if (!IsValidGridMove(direction)) {
             throw new Exception("Invalid grid move direction.");
         }
+
         ValidateUsername(userName);
         GridStartPoint += direction;
         SwitchGamePieceType();
@@ -107,10 +114,19 @@ public class TicTacTwoBrain {
     public bool IsValidGridMove(Vector2 direction) {
         var gridStartPosAfterMoving = GridStartPoint + direction;
         var gridEndPosAfterMoving = GridEndPoint + direction;
-        return gridStartPosAfterMoving.X >= 0 &&
+        return GetPlacedGamePiecesCount(ActivePieceType) >= 2 &&
+               gridStartPosAfterMoving.X >= 0 &&
                gridEndPosAfterMoving.X < BoardSize.X &&
                gridStartPosAfterMoving.Y >= 0 &&
                gridEndPosAfterMoving.Y < BoardSize.Y;
+    }
+    
+    public bool IsMaximumGamePieceCountReached() {
+        return GetPlacedGamePiecesCount(ActivePieceType) >= _gameConfiguration.MaximumPiecesForPlayer;
+    }
+    
+    public bool IsMinimumGamePieceCountReached() {
+        return GetPlacedGamePiecesCount(ActivePieceType) >= 2;
     }
 
     private void SwitchGamePieceType() {

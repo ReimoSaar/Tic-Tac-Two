@@ -141,7 +141,7 @@ Vector2? GetFirstCoordinatesFromInput(
             .AddExtraValidation(
                 userInput => ticTacTwoBrain.GetGamePiece(userInput) == EGamePieceType.Empty &&
                              ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) < 2 ||
-                             ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2,
+                             ticTacTwoBrain.IsMinimumGamePieceCountReached(),
                 "Chosen coordinates must be empty."
             )
             .AddExtraValidation(
@@ -161,16 +161,14 @@ Vector2? GetFirstCoordinatesFromInput(
                     gameRepository.SaveGame(saveGame);
                 },
                 "Save game.");
-    if (ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
-        AddGridMoveInput(inputHandler, new Vector2(1, 0), "R", "Move grid to right", ticTacTwoBrain);
-        AddGridMoveInput(inputHandler, new Vector2(-1, 0), "L", "Move grid to Left", ticTacTwoBrain);
-        AddGridMoveInput(inputHandler, new Vector2(0, -1), "U", "Move grid up", ticTacTwoBrain);
-        AddGridMoveInput(inputHandler, new Vector2(0, 1), "D", "Move grid down", ticTacTwoBrain);
-        AddGridMoveInput(inputHandler, new Vector2(1, -1), "UR", "Move grid to up-right", ticTacTwoBrain);
-        AddGridMoveInput(inputHandler, new Vector2(-1, -1), "UL", "Move grid to up-left", ticTacTwoBrain);
-        AddGridMoveInput(inputHandler, new Vector2(1, 1), "DR", "Move grid to down-right", ticTacTwoBrain);
-        AddGridMoveInput(inputHandler, new Vector2(-1, 1), "DL", "Move grid to down-left", ticTacTwoBrain);
-    }
+    AddGridMoveInput(inputHandler, new Vector2(1, 0), "R", "Move grid to right", ticTacTwoBrain);
+    AddGridMoveInput(inputHandler, new Vector2(-1, 0), "L", "Move grid to Left", ticTacTwoBrain);
+    AddGridMoveInput(inputHandler, new Vector2(0, -1), "U", "Move grid up", ticTacTwoBrain);
+    AddGridMoveInput(inputHandler, new Vector2(0, 1), "D", "Move grid down", ticTacTwoBrain);
+    AddGridMoveInput(inputHandler, new Vector2(1, -1), "UR", "Move grid to up-right", ticTacTwoBrain);
+    AddGridMoveInput(inputHandler, new Vector2(-1, -1), "UL", "Move grid to up-left", ticTacTwoBrain);
+    AddGridMoveInput(inputHandler, new Vector2(1, 1), "DR", "Move grid to down-right", ticTacTwoBrain);
+    AddGridMoveInput(inputHandler, new Vector2(-1, 1), "DL", "Move grid to down-left", ticTacTwoBrain);
 
     inputHandler.AddExtraInput("Q", () => isGameOver = true, "Quit");
     return inputHandler.ReadLine();
