@@ -30,35 +30,59 @@ else if (Model.IsSpectating()) {
 else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
     <h2 class="text-center">Waiting for @Model.GetActivePlayerUserName() to make a move...</h2>
 }
-
-<h5 class="text-center">Active game piece: @Model.TicTacTwoBrain.ActivePieceType.ToString()</h5>
+@if (!Model.IsGameWon()) {
+    <h5 class="text-center">Active game piece: @Model.TicTacTwoBrain.ActivePieceType.ToString()</h5>
+}
 
 <div class="d-flex justify-content-center">
     @for (int x = 0; x < Model.TicTacTwoBrain.Board.Length; x++) {
         <div class="d-flex flex-column">
             @for (int y = 0; y < Model.TicTacTwoBrain.Board[x].Length; y++) {
+                bool isCurrentTileSelected = Model.GetSelectedBoardTileCoords()?.Equals(new Vector2(x, y)) == true;
+                string tileSelectedClass = isCurrentTileSelected ? "bg-info" : "";
+                string tileInGridClass = Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) && !isCurrentTileSelected ? "bg-warning" : "";
+                string tileClass = $"d-flex justify-content-center align-items-center {tileSelectedClass} {tileInGridClass}";
                 @if (
-                    Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) == EGamePieceType.Empty &&
-                    Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) &&
-                    !Model.IsGameWon() &&
-                    !Model.TicTacTwoBrain.IsMaximumGamePieceCountReached() &&
-                    (Model.SaveGame.GameMode != GameMode.Multiplayer ||
-                     Model.AllPlayersJoined() &&
-                     Model.IsYourTurn())
+                    !Model.IsGameWon() && (
+                        Model.SaveGame.GameMode != GameMode.Multiplayer ||
+                        Model.AllPlayersJoined() &&
+                        Model.IsYourTurn()
+                    ) && (
+                        (Model.GetSelectedBoardTileCoords() == null && (
+                            Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) == Model.TicTacTwoBrain.ActivePieceType ||
+                            !Model.TicTacTwoBrain.IsMaximumGamePieceCountReached() &&
+                            Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) &&
+                            Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) == EGamePieceType.Empty
+                        )) ||
+                        (Model.GetSelectedBoardTileCoords() != null && (
+                            Model.GetSelectedBoardTileCoords()!.Equals(new Vector2(x, y)) ||
+                            Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) &&
+                            Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) == EGamePieceType.Empty
+                        ))
+                    )
                 ) {
                     <a
                         asp-route-targetX=@x
                         asp-route-targetY=@y
+                        asp-route-sourceX=@Model.SourceX
+                        asp-route-sourceY=@Model.SourceY
                         asp-route-userName=@Model.UserName
                         asp-route-saveGameId=@Model.SaveGameId
-                        style="width: 3em; height: 3em; border: 3px solid black !important"
-                        class="@(Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) ? "bg-warning" : "")">
+                        style="width: 3em; height: 3em; border: 3px solid black !important; text-decoration: none"
+                        class="@tileClass">
+                        @if (Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) != EGamePieceType.Empty) {
+                            <div style="font-size: 2em; color: black;">
+                                @if (Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) != EGamePieceType.Empty) {
+                                    @Model.TicTacTwoBrain.Board[x][y].ToString()
+                                }
+                            </div>
+                        }
                     </a>
                 }
                 else {
                     <div
                         style="width: 3em; height: 3em;  border: 3px solid !important"
-                        class="d-flex justify-content-center align-items-center @(Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) ? "bg-warning" : "")">
+                        class="@tileClass">
                         <div style="font-size: 2em">
                             @if (Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) != EGamePieceType.Empty) {
                                 @Model.TicTacTwoBrain.Board[x][y].ToString()

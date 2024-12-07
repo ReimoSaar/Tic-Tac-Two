@@ -69,26 +69,39 @@ public class Index : AuthenticatedPageModel {
             return RedirectToPage(new { userName = UserName, saveGameId = SaveGameId });
         }
 
-        if (TargetX != null && TargetY != null) {
-            if (SourceX != null && SourceY != null) {
-                TicTacTwoBrain.MakeAMove(
-                    new Vector2(SourceX.Value, SourceY.Value),
-                    new Vector2(TargetX.Value, TargetY.Value),
-                    UserName
-                );
-            }
-            else {
-                TicTacTwoBrain.MakeAMove(
-                    new Vector2(TargetX.Value, TargetY.Value),
-                    UserName
-                );
+        if (TargetX == null || TargetY == null) {
+            return Page();
+        }
+        
+        if (TicTacTwoBrain.GetGamePiece(new Vector2(TargetX.Value, TargetY.Value)) ==
+            TicTacTwoBrain.ActivePieceType) {
+            if (SourceX == TargetX.Value && SourceY == TargetY.Value) {
+                return RedirectToPage(new { userName = UserName, saveGameId = SaveGameId });
             }
 
-            SaveCurrentGame();
-            return RedirectToPage(new { userName = UserName, saveGameId = SaveGameId });
+            return RedirectToPage(new {
+                userName = UserName,
+                saveGameId = SaveGameId,
+                sourceX = TargetX.Value,
+                SourceY = TargetY.Value
+            });
+        }
+        if (SourceX != null && SourceY != null) {
+            TicTacTwoBrain.MakeAMove(
+                new Vector2(SourceX.Value, SourceY.Value),
+                new Vector2(TargetX.Value, TargetY.Value),
+                UserName
+            );
+        }
+        else {
+            TicTacTwoBrain.MakeAMove(
+                new Vector2(TargetX.Value, TargetY.Value),
+                UserName
+            );
         }
 
-        return Page();
+        SaveCurrentGame();
+        return RedirectToPage(new { userName = UserName, saveGameId = SaveGameId });
     }
 
     public bool AllPlayersJoined() {
@@ -117,6 +130,14 @@ public class Index : AuthenticatedPageModel {
 
     public bool IsGameWon() {
         return WinResponse.XHasWon || WinResponse.OHasWon;
+    }
+
+    public Vector2? GetSelectedBoardTileCoords() {
+        if (SourceX == null || SourceY == null) {
+            return null;
+        }
+
+        return new Vector2(SourceX.Value, SourceY.Value);
     }
 
     private void SaveCurrentGame() {
