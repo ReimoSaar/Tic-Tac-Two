@@ -71,6 +71,9 @@ public class TicTacTwoBrain {
     }
 
     public void MoveGrid(Vector2 direction, string? userName = null) {
+        if (!IsValidGridMove(direction)) {
+            throw new Exception("Invalid grid move direction.");
+        }
         ValidateUsername(userName);
         GridStartPoint += direction;
         SwitchGamePieceType();
@@ -96,9 +99,18 @@ public class TicTacTwoBrain {
             GridStartPoint: GridStartPoint
         );
     }
-    
+
     public WinResponse CalculateWin() {
         return new WinCalculator(this, _gameConfiguration).CalculateWin();
+    }
+
+    public bool IsValidGridMove(Vector2 direction) {
+        var gridStartPosAfterMoving = GridStartPoint + direction;
+        var gridEndPosAfterMoving = GridEndPoint + direction;
+        return gridStartPosAfterMoving.X >= 0 &&
+               gridEndPosAfterMoving.X < BoardSize.X &&
+               gridStartPosAfterMoving.Y >= 0 &&
+               gridEndPosAfterMoving.Y < BoardSize.Y;
     }
 
     private void SwitchGamePieceType() {

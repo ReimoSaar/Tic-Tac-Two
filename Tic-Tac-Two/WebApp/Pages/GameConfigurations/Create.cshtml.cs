@@ -1,44 +1,33 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using DAL;
+using DAL.configRepository;
+using Domain;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using DAL;
-using Domain;
 
-namespace WebApp.Pages.GameConfigurations
-{
-    public class CreateModel : PageModel
-    {
-        private readonly DAL.AppDbContext _context;
+namespace WebApp.Pages.GameConfigurations;
 
-        public CreateModel(DAL.AppDbContext context)
-        {
-            _context = context;
-        }
+public class CreateModel : AuthenticatedPageModel {
+    private readonly IConfigRepository _configRepository;
 
-        public IActionResult OnGet()
-        {
+    public CreateModel(IConfigRepository configRepository) {
+        _configRepository = configRepository;
+    }
+
+    [BindProperty]
+    public GameConfiguration GameConfiguration { get; set; } = default!;
+
+    public override async Task<IActionResult> OnGetAuthenticated() {
+        return Page();
+    }
+
+    // For more information, see https://aka.ms/RazorPagesCRUD.
+    public async Task<IActionResult> OnPostAsync() {
+        if (!ModelState.IsValid) {
             return Page();
         }
 
-        [BindProperty]
-        public GameConfiguration GameConfiguration { get; set; } = default!;
+        _configRepository.SaveConfiguration(GameConfiguration);
 
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
-
-            _context.GameConfigurations.Add(GameConfiguration);
-            await _context.SaveChangesAsync();
-
-            return RedirectToPage("./Index");
-        }
+        return RedirectToPage("./Index", new { userName = UserName });
     }
 }

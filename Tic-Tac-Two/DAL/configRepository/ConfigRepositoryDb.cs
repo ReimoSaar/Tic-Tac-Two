@@ -24,7 +24,13 @@ public class ConfigRepositoryDb() : IConfigRepository {
     }
 
     public void SaveConfiguration(GameConfiguration config) {
-        _appDbContext.GameConfigurations.Add(config);
+        if (_appDbContext.Find(typeof(GameConfiguration), config.Id) != null) {
+            _appDbContext.ChangeTracker.Clear();
+            _appDbContext.Update(config);
+        }
+        else {
+            _appDbContext.GameConfigurations.Add(config);
+        }
         _appDbContext.SaveChanges();
     }
     

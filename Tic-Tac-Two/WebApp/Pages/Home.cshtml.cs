@@ -5,20 +5,14 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace WebApp.Pages;
 
-public class Home : AuthenticatedPageModel {
-    private readonly IConfigRepository _configRepository;
-
-    public Home(AppDbContext context, IConfigRepository configRepository) {
-        _configRepository = configRepository;
-    }
-
+public class Home(IConfigRepository configRepository) : AuthenticatedPageModel {
     public SelectList ConfigSelectList { get; set; } = default!;
     
     [BindProperty]
     public int ConfigId { get; set; }
     
     public override async Task<IActionResult> OnGetAuthenticated() {
-        var selectListData = _configRepository.GetConfigurationNames()
+        var selectListData = configRepository.GetConfigurationNames()
             .Select(name => new { id = name, value = name })
             .ToList();
 

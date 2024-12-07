@@ -30,10 +30,10 @@ while (true) {
     isGameOver = false;
 
     GameConfiguration gameConfiguration = null!;
-    // IGameRepository gameRepository = new GameRepositoryDb(ctx);
-    IGameRepository gameRepository = new GameRepositoryJson();
-    // IConfigRepository configRepository = new ConfigRepositoryDb(ctx);
-    IConfigRepository configRepository = new ConfigRepositoryJson();
+    IGameRepository gameRepository = new GameRepositoryDb(ctx);
+    // IGameRepository gameRepository = new GameRepositoryJson();
+    IConfigRepository configRepository = new ConfigRepositoryDb(ctx);
+    // IConfigRepository configRepository = new ConfigRepositoryJson();
     saveGame = null;
 
     if (gameRepository.GetSaveGameNames().Count > 0) {
@@ -105,12 +105,7 @@ void AddGridMoveInput(
     string description,
     TicTacTwoBrain ticTacTwoBrain
 ) {
-    var gridStartPosAfterMoving = ticTacTwoBrain.GridStartPoint + direction;
-    var gridEndPosAfterMoving = ticTacTwoBrain.GridEndPoint + direction;
-    if (gridStartPosAfterMoving.X >= 0 &&
-        gridEndPosAfterMoving.X < ticTacTwoBrain.BoardSize.X &&
-        gridStartPosAfterMoving.Y >= 0 &&
-        gridEndPosAfterMoving.Y < ticTacTwoBrain.BoardSize.Y) {
+    if (ticTacTwoBrain.IsValidGridMove(direction)) {
         inputHandler.AddExtraInput(key, () => { ticTacTwoBrain.MoveGrid(direction); }, description);
     }
 }
