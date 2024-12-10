@@ -1,8 +1,8 @@
 namespace Shared;
 
 public enum GameMode {
+    SinglePlayer,
     Multiplayer,
-    Singleplayer,
-    PlayerVsAI,
-    AIVsAI,
+    PlayerVsAi,
+    AiVsAi,
 }

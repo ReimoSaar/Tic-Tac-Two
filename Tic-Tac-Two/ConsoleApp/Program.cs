@@ -24,7 +24,11 @@ var contextOptions = new DbContextOptionsBuilder<AppDbContext>()
     .Options;
 using var ctx = new AppDbContext(contextOptions);
 ctx.Database.Migrate();
-SaveGame? saveGame;
+SaveGame saveGame;
+
+string userName = new InputHandler<string>("Enter username", new StringInputParser())
+    .AddExtraValidation(input => !string.IsNullOrEmpty(input), "Username must not be empty.")
+    .ReadLine()!;
 
 while (true) {
     isGameOver = false;
@@ -34,11 +38,17 @@ while (true) {
     // IGameRepository gameRepository = new GameRepositoryJson();
     IConfigRepository configRepository = new ConfigRepositoryDb(ctx);
     // IConfigRepository configRepository = new ConfigRepositoryJson();
-    saveGame = null;
+    saveGame = null!;
 
     if (gameRepository.GetSaveGameNames().Count > 0) {
         new InputHandler<object>("What would you like to do?", null)
-            .AddExtraInput("N", () => gameConfiguration = GameConfigurationFactory.Create(configRepository),
+            .AddExtraInput("N", () => {
+                    gameConfiguration = GameConfigurationFactory.Create(configRepository);
+                    GameMode gameMode = GameModeFactory.Create();
+                    saveGame = new SaveGame {
+                        GameMode = gameMode
+                    };
+                },
                 "New game.")
             .AddExtraInput("C", () => {
                 saveGame = SaveGameSelector.SelectSaveGame(gameRepository);
@@ -58,21 +68,28 @@ while (true) {
     while (!isGameOver) {
         BoardRenderer.Render(ticTacTwoBrain);
         Console.WriteLine($"{ticTacTwoBrain.ActivePieceType}'s turn.");
-        Vector2? coordinates = GetFirstCoordinatesFromInput(
-            ticTacTwoBrain,
-            gameConfiguration,
-            gameRepository
-        );
-        if (coordinates != null) {
-            if (ticTacTwoBrain.GetGamePiece(coordinates) == EGamePieceType.Empty) {
-                ticTacTwoBrain.MakeAMove(coordinates);
-            }
-            else if (ticTacTwoBrain.GetGamePiece(coordinates) == ticTacTwoBrain.ActivePieceType &&
-                     ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
-                BoardRenderer.Render(ticTacTwoBrain, coordinates);
-                Vector2? moveCoordinate = GetSecondCoordinatesFromInput(ticTacTwoBrain);
-                if (moveCoordinate == null) continue;
-                ticTacTwoBrain.MakeAMove(coordinates, moveCoordinate);
+        if (ticTacTwoBrain.IsBotTurn()) {
+            Console.WriteLine($"Waiting for bot {ticTacTwoBrain.ActivePieceType.ToString()} to make a move...");
+            Thread.Sleep(2000);
+            ticTacTwoBrain.MakeMoveAsBot();
+        }
+        else {
+            Vector2? coordinates = GetFirstCoordinatesFromInput(
+                ticTacTwoBrain,
+                gameConfiguration,
+                gameRepository
+            );
+            if (coordinates != null) {
+                if (ticTacTwoBrain.GetGamePiece(coordinates) == EGamePieceType.Empty) {
+                    ticTacTwoBrain.MakeAMove(coordinates, userName);
+                }
+                else if (ticTacTwoBrain.GetGamePiece(coordinates) == ticTacTwoBrain.ActivePieceType &&
+                         ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
+                    BoardRenderer.Render(ticTacTwoBrain, coordinates);
+                    Vector2? moveCoordinate = GetSecondCoordinatesFromInput(ticTacTwoBrain);
+                    if (moveCoordinate == null) continue;
+                    ticTacTwoBrain.MakeAMove(coordinates, moveCoordinate);
+                }
             }
         }
 
@@ -91,7 +108,6 @@ while (true) {
         else if (winResponse.OHasWon) {
             Console.WriteLine("O has won the game!");
         }
-
 
         BoardRenderer.Render(ticTacTwoBrain);
         isGameOver = true;
@@ -153,7 +169,6 @@ Vector2? GetFirstCoordinatesFromInput(
                 "Chosen coordinates must not contain other player pieces."
             )
             .AddExtraInput("S", () => {
-                    saveGame ??= new SaveGame();
                     saveGame.Name = DateTime.Now.ToString("yyyy-MM-ddTHH-mm-ss");
                     saveGame.GameConfiguration = gameConfiguration;
 

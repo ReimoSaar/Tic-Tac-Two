@@ -7,12 +7,14 @@ public class TicTacTwoBrain {
     public EGamePieceType ActivePieceType { get; private set; } = EGamePieceType.X;
 
     public Vector2 GridStartPoint { get; private set; }
+    public readonly Vector2 GridDim;
 
-    private readonly SaveGame? _saveGame;
+    private readonly SaveGame _saveGame;
     private readonly GameConfiguration _gameConfiguration;
-    private readonly Vector2 _gridDim;
     private readonly EGamePieceType[][] _board;
-    public Vector2 GridEndPoint => GridStartPoint + _gridDim - new Vector2(1, 1);
+    private readonly Bot _bot;
+    
+    public Vector2 GridEndPoint => GridStartPoint + GridDim - new Vector2(1, 1);
     public Vector2 BoardSize => new(_board.Length, _board[0].Length);
 
     public EGamePieceType[][] Board {
@@ -32,9 +34,10 @@ public class TicTacTwoBrain {
 
     public TicTacTwoBrain(
         GameConfiguration gameConfiguration,
-        SaveGame? saveGame
+        SaveGame saveGame
     ) {
-        _gridDim = new Vector2(gameConfiguration.GridDimX, gameConfiguration.GridDimY);
+        _bot = new Bot(this);
+        GridDim = new Vector2(gameConfiguration.GridDimX, gameConfiguration.GridDimY);
         _gameConfiguration = gameConfiguration;
         _saveGame = saveGame;
         if (saveGame?.SavedGameState != null) {
@@ -57,7 +60,8 @@ public class TicTacTwoBrain {
     public void MakeAMove(Vector2 newGamePieceCoordinate, string? userName = null, bool replacePiece = false) {
         ValidateUsername(userName);
         if (GetGamePiece(newGamePieceCoordinate) != EGamePieceType.Empty ||
-            replacePiece == false && IsMaximumGamePieceCountReached()) {
+            replacePiece == false && IsMaximumGamePieceCountReached() ||
+            !IsInGrid(newGamePieceCoordinate)) {
             throw new Exception("Cannot make a move on a game board.");
         }
 
@@ -128,6 +132,19 @@ public class TicTacTwoBrain {
     public bool IsMinimumGamePieceCountReached() {
         return GetPlacedGamePiecesCount(ActivePieceType) >= 2;
     }
+    
+    public EGamePieceType GetGamePiece(Vector2 gamePieceCoordinate) {
+        return _board[gamePieceCoordinate.X][gamePieceCoordinate.Y];
+    }
+
+    public bool IsBotTurn() {
+        return _saveGame.GameMode == GameMode.PlayerVsAi && ActivePieceType == EGamePieceType.O ||
+               _saveGame.GameMode == GameMode.AiVsAi;
+    }
+
+    public void MakeMoveAsBot() {
+        _bot.MakeAMove();
+    }
 
     private void SwitchGamePieceType() {
         ActivePieceType = ActivePieceType == EGamePieceType.X ? EGamePieceType.O : EGamePieceType.X;
@@ -135,10 +152,6 @@ public class TicTacTwoBrain {
 
     private void SetGamePiece(Vector2 gamePieceCoordinate, EGamePieceType gamePieceType) {
         _board[gamePieceCoordinate.X][gamePieceCoordinate.Y] = gamePieceType;
-    }
-
-    public EGamePieceType GetGamePiece(Vector2 gamePieceCoordinate) {
-        return _board[gamePieceCoordinate.X][gamePieceCoordinate.Y];
     }
 
     private EGamePieceType[][] CreateBoard(Vector2 boardDim) {
@@ -154,12 +167,12 @@ public class TicTacTwoBrain {
     }
 
     private Vector2 CalculateGridStartPoint() {
-        var boardGridSizeDiff = new Vector2(BoardSize.X, BoardSize.Y) - _gridDim;
+        var boardGridSizeDiff = new Vector2(BoardSize.X, BoardSize.Y) - GridDim;
         return boardGridSizeDiff / 2;
     }
 
     private void ValidateUsername(string? username) {
-        if (_saveGame?.GameMode != GameMode.Multiplayer) {
+        if (_saveGame.GameMode != GameMode.Multiplayer) {
             return;
         }
 
