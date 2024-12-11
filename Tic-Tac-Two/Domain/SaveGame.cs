@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using GameBrain;
 using Shared;
 
 namespace Domain;
@@ -12,6 +13,7 @@ public class SaveGame {
     public string? XUser { get; set; }
     public string? OUser { get; set; }
     public SavedGameState? SavedGameState { get; set; }
+    public EPlayerPieceType FirstPlayerType { get; set; }
     public int GameConfigurationForeignKey { get; set; }
     [ForeignKey("GameConfigurationForeignKey")]
     public GameConfiguration? GameConfiguration { get; set; }

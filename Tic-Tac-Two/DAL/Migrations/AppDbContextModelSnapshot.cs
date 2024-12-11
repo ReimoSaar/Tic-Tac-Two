@@ -53,6 +53,9 @@ namespace DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("FirstPlayerType")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("GameConfigurationForeignKey")
                         .HasColumnType("INTEGER");
 

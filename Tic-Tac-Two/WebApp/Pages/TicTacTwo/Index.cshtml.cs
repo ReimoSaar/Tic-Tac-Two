@@ -118,11 +118,11 @@ public class Index : AuthenticatedPageModel {
     }
 
     public bool IsYourTurn() {
-        if (SaveGame.SavedGameState == null || SaveGame.SavedGameState?.ActivePieceType == EGamePieceType.X) {
+        if (TicTacTwoBrain.ActivePieceType == EGamePieceType.X) {
             return SaveGame.XUser == UserName;
         }
 
-        if (SaveGame.SavedGameState?.ActivePieceType == EGamePieceType.O) {
+        if (TicTacTwoBrain.ActivePieceType == EGamePieceType.O) {
             return SaveGame.OUser == UserName;
         }
 

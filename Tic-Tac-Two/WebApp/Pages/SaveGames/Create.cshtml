@@ -23,6 +23,12 @@
                 <span asp-validation-for="SaveGame.GameMode" class="text-danger"></span>
             </div>
             <div class="form-group">
+                <label asp-for="SaveGame.FirstPlayerType" class="control-label"></label>
+                <select asp-for="SaveGame.FirstPlayerType" class="form-control"
+                        asp-items="Html.GetEnumSelectList<EPlayerPieceType>()"></select>
+                <span asp-validation-for="SaveGame.FirstPlayerType" class="text-danger"></span>
+            </div>
+            <div class="form-group">
                 <label asp-for="GameConfigurationName" class="control-label"></label>
                 <select asp-for="GameConfigurationName" class="form-control"
                         asp-items="ViewBag.GameConfigurationName"></select>

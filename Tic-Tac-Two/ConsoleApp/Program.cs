@@ -40,10 +40,7 @@ while (true) {
         new InputHandler<object>("What would you like to do?", null)
             .AddExtraInput("N", () => {
                     gameConfiguration = GameConfigurationFactory.Create(configRepository);
-                    GameMode gameMode = GameModeFactory.Create();
-                    saveGame = new SaveGame {
-                        GameMode = gameMode
-                    };
+                    saveGame = GetNewSaveGame();
                 },
                 "New game.")
             .AddExtraInput("C", () => {
@@ -54,6 +51,7 @@ while (true) {
     }
     else {
         gameConfiguration = GameConfigurationFactory.Create(configRepository);
+        saveGame = GetNewSaveGame();
     }
 
     TicTacTwoBrain ticTacTwoBrain = new(
@@ -203,4 +201,13 @@ Vector2? GetSecondCoordinatesFromInput(TicTacTwoBrain ticTacTwoBrain) {
             "Chosen coordinates must be empty.")
         .AddExtraInput("C", () => { }, "Cancel")
         .ReadLine();
+}
+
+SaveGame GetNewSaveGame() {
+    GameMode gameMode = GameModeFactory.Create();
+    EPlayerPieceType firstPlayerType = PlayerPieceTypeFactory.Create();
+    return new SaveGame {
+        GameMode = gameMode,
+        FirstPlayerType = firstPlayerType,
+    };
 }

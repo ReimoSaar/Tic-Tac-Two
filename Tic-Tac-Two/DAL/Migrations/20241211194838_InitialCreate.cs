@@ -39,6 +39,7 @@ namespace DAL.Migrations
                     XUser = table.Column<string>(type: "TEXT", nullable: true),
                     OUser = table.Column<string>(type: "TEXT", nullable: true),
                     SavedGameState = table.Column<string>(type: "TEXT", nullable: true),
+                    FirstPlayerType = table.Column<int>(type: "INTEGER", nullable: false),
                     GameConfigurationForeignKey = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>

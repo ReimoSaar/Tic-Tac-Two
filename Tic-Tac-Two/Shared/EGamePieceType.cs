@@ -1,7 +1,9 @@
-﻿namespace GameBrain;
+﻿using Shared;
+
+namespace GameBrain;
 
 public enum EGamePieceType {
-    Empty,
     X,
-    O
+    O,
+    Empty
 }

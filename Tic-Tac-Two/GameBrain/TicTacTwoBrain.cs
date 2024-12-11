@@ -40,7 +40,7 @@ public class TicTacTwoBrain {
         GridDim = new Vector2(gameConfiguration.GridDimX, gameConfiguration.GridDimY);
         _gameConfiguration = gameConfiguration;
         _saveGame = saveGame;
-        if (saveGame?.SavedGameState != null) {
+        if (saveGame.SavedGameState != null) {
             _board = saveGame.SavedGameState.GamePieces;
             GridStartPoint = saveGame.SavedGameState.GridStartPoint;
             ActivePieceType = saveGame.SavedGameState.ActivePieceType;
@@ -49,6 +49,10 @@ public class TicTacTwoBrain {
             Vector2 boardDim = new Vector2(gameConfiguration.BoardDimX, gameConfiguration.BoardDimY);
             _board = CreateBoard(boardDim);
             GridStartPoint = CalculateGridStartPoint();
+        }
+        
+        if (GetPlacedGamePiecesCount(EGamePieceType.X) == 0 && GetPlacedGamePiecesCount(EGamePieceType.O) == 0) {
+            ActivePieceType = Enum.Parse<EGamePieceType>(saveGame.FirstPlayerType.ToString());
         }
     }
 
