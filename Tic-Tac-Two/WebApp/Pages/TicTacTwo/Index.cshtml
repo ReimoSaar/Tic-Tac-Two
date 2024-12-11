@@ -57,6 +57,7 @@ else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
                         Model.IsYourTurn()
                     ) && (
                         (Model.GetSelectedBoardTileCoords() == null && (
+                            Model.TicTacTwoBrain.IsMinimumGamePieceCountReached() &&
                             Model.TicTacTwoBrain.GetGamePiece(new Vector2(x, y)) == Model.TicTacTwoBrain.ActivePieceType ||
                             !Model.TicTacTwoBrain.IsMaximumGamePieceCountReached() &&
                             Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) &&
