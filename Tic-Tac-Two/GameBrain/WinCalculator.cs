@@ -34,10 +34,6 @@ public class WinCalculator {
             CalculateWinDiagonallyStartingUpRight();
         }
 
-        if (!AnyMoveAvailable()) {
-            return WinResponse.GameOver;
-        }
-
         if (_xHasWon && _oHasWon) {
             return WinResponse.Draw;
         }
@@ -48,6 +44,10 @@ public class WinCalculator {
 
         if (_oHasWon) {
             return WinResponse.OWon;
+        }
+        
+        if (!AnyMoveAvailable()) {
+            return WinResponse.GameOver;
         }
 
         return WinResponse.GameInProgress;

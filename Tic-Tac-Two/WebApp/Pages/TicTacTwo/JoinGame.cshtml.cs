@@ -1,6 +1,7 @@
 using DAL.gameRepository;
 using Domain;
 using Microsoft.AspNetCore.Mvc;
+using Shared;
 
 namespace WebApp.Pages.TicTacTwo;
 
@@ -16,13 +17,15 @@ public class JoinGame : AuthenticatedPageModel {
 
     public override async Task<IActionResult> OnGetAuthenticated() {
         SaveGame saveGame = _gameRepository.GetSaveGameById(SaveGameId);
-        if (saveGame.XUser == null) {
-            saveGame.XUser = UserName;
-            _gameRepository.SaveGame(saveGame);
-        }
-        else if (saveGame.OUser == null && saveGame.XUser != UserName) {
-            saveGame.OUser = UserName;
-            _gameRepository.SaveGame(saveGame);
+        if (saveGame.GameMode == GameMode.Multiplayer) {
+            if (saveGame.XUser == null) {
+                saveGame.XUser = UserName;
+                _gameRepository.SaveGame(saveGame);
+            }
+            else if (saveGame.OUser == null && saveGame.XUser != UserName) {
+                saveGame.OUser = UserName;
+                _gameRepository.SaveGame(saveGame);
+            }
         }
 
         return RedirectToPage("./Index", new { userName = UserName, saveGameId = SaveGameId });

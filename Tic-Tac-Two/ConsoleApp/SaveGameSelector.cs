@@ -1,26 +1,32 @@
 using ConsoleInputHandler;
-using DAL;
 using DAL.gameRepository;
 using Domain;
+using Shared;
 
 namespace Tic_Tac_Two;
 
 public static class SaveGameSelector {
     public static SaveGame SelectSaveGame(IGameRepository gameRepository) {
-        SaveGame saveGame = null!;
+        SaveGame selectedSaveGame = null!;
         var inputHandler = new InputHandler<object>("Select a save.", null);
         List<string> configurationNames = gameRepository.GetSaveGameNames();
-        for (int i = 1; i <= configurationNames.Count; i++) {
-            SaveGame save = gameRepository.GetSaveGameByName(configurationNames[i - 1]);
+        List<SaveGame> saveGames = configurationNames
+            .Select(gameRepository.GetSaveGameByName)
+            .ToList()
+            .Where(saveGame => saveGame.GameMode != GameMode.Multiplayer)
+            .ToList();
+        
+        for (int i = 1; i <= saveGames.Count; i++) {
+            SaveGame save = saveGames[i - 1];
             inputHandler.AddExtraInput(
                 i.ToString(),
-                () => { saveGame = save; },
-                $"{save.GameConfiguration!.Name} {save.Name}"
+                () => { selectedSaveGame = save; },
+                $"{save.GameConfiguration!.Name} {save.Name} {save.GameMode}"
             );
         }
 
         inputHandler.ReadLine();
 
-        return saveGame;
+        return selectedSaveGame;
     }
 }
