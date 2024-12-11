@@ -11,7 +11,7 @@ public class Index : AuthenticatedPageModel {
     public TicTacTwoBrain TicTacTwoBrain = null!;
     public SaveGame SaveGame = null!;
     public GameConfiguration GameConfig = null!;
-    public WinResponse WinResponse = null!;
+    public WinResponse WinResponse = WinResponse.GameInProgress;
 
     public readonly Dictionary<string, Vector2> GridMoveDirections = new() {
         ["UL"] = new Vector2(-1, -1),
@@ -59,7 +59,16 @@ public class Index : AuthenticatedPageModel {
             SaveGame
         );
         WinResponse = TicTacTwoBrain.CalculateWin();
-        if (WinResponse.XHasWon || WinResponse.OHasWon) {
+        if (IsGameOver()) {
+            return Page();
+        }
+
+        if (TicTacTwoBrain.IsBotTurn()) {
+            TicTacTwoBrain.MakeMoveAsBot();
+            SaveCurrentGame();
+            if (TicTacTwoBrain.CalculateWin() != WinResponse.GameInProgress) {
+                return RedirectToPage(new { userName = UserName, saveGameId = SaveGameId });
+            }
             return Page();
         }
 
@@ -125,11 +134,11 @@ public class Index : AuthenticatedPageModel {
     }
 
     public bool IsSpectating() {
-        return SaveGame.XUser != UserName && SaveGame.OUser != UserName;
+        return SaveGame.XUser != UserName && SaveGame.OUser != UserName && SaveGame.GameMode == GameMode.Multiplayer;
     }
 
-    public bool IsGameWon() {
-        return WinResponse.XHasWon || WinResponse.OHasWon;
+    public bool IsGameOver() {
+        return WinResponse != WinResponse.GameInProgress;
     }
 
     public Vector2? GetSelectedBoardTileCoords() {

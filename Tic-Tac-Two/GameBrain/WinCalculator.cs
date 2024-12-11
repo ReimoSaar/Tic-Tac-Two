@@ -7,6 +7,17 @@ public class WinCalculator {
     private readonly TicTacTwoBrain _ticTacTwoBrain;
     private readonly GameConfiguration _gameConfiguration;
 
+    private readonly List<Vector2> _possibleGridMoveDirections = [
+        new(-1, -1),
+        new(0, -1),
+        new(1, -1),
+        new(-1, 0),
+        new(1, 0),
+        new(-1, 1),
+        new(0, 1),
+        new(1, 1)
+    ];
+
     private bool _xHasWon;
     private bool _oHasWon;
 
@@ -22,7 +33,24 @@ public class WinCalculator {
             CalculateWinDiagonallyStartingUpLeft();
             CalculateWinDiagonallyStartingUpRight();
         }
-        return new WinResponse(_xHasWon, _oHasWon);
+
+        if (!AnyMoveAvailable()) {
+            return WinResponse.GameOver;
+        }
+
+        if (_xHasWon && _oHasWon) {
+            return WinResponse.Draw;
+        }
+
+        if (_xHasWon) {
+            return WinResponse.XWon;
+        }
+
+        if (_oHasWon) {
+            return WinResponse.OWon;
+        }
+
+        return WinResponse.GameInProgress;
     }
 
     private void CalculateWinVertically() {
@@ -131,5 +159,20 @@ public class WinCalculator {
         else {
             _oHasWon = true;
         }
+    }
+
+    private bool AnyMoveAvailable() {
+        List<Vector2> boardTiles = new List<Vector2>();
+        for (int x = 0; x < _ticTacTwoBrain.Board.Length; x++) {
+            for (int y = 0; y < _ticTacTwoBrain.Board[x].Length; y++) {
+                if (_ticTacTwoBrain.Board[x][y] == EGamePieceType.Empty) {
+                    return true;
+                }
+            }
+        }
+
+        return _possibleGridMoveDirections.Any(possibleGridMoveDirection =>
+            _ticTacTwoBrain.IsValidGridMove(possibleGridMoveDirection)
+        );
     }
 }

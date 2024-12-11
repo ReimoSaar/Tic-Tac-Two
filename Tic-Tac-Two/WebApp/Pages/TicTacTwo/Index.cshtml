@@ -4,33 +4,38 @@
 @model WebApp.Pages.TicTacTwo.Index
 
 <h1 class="text-center">Game configuration name: @Model.GameConfig.Name</h1>
-@if (!Model.AllPlayersJoined()) {
+@if (!Model.AllPlayersJoined() && Model.SaveGame.GameMode == GameMode.Multiplayer) {
     <h2 class="text-center">Waiting for player to join...</h2>
 }
 else if (Model.IsSpectating()) {
     <h2 class="text-center">Spectating</h2>
 }
-@if (Model.IsGameWon()) {
-    @if (Model.WinResponse is { XHasWon: true, OHasWon: true }) {
+@if (Model.IsGameOver()) {
+    @if (Model.WinResponse == WinResponse.Draw) {
         <h2 class="text-center">
             It's a tie!
         </h2>
     }
-    else if (Model.WinResponse.XHasWon) {
+    else if (Model.WinResponse == WinResponse.XWon) {
         <h2 class="text-center">
             X has won the game!
         </h2>
     }
-    else {
+    else if (Model.WinResponse == WinResponse.OWon) {
         <h2 class="text-center">
             O has won the game!
+        </h2>
+    }
+    else if (Model.WinResponse == WinResponse.GameOver) {
+        <h2 class="text-center">
+            Game over!
         </h2>
     }
 }
 else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
     <h2 class="text-center">Waiting for @Model.GetActivePlayerUserName() to make a move...</h2>
 }
-@if (!Model.IsGameWon()) {
+@if (!Model.IsGameOver()) {
     <h5 class="text-center">Active game piece: @Model.TicTacTwoBrain.ActivePieceType.ToString()</h5>
 }
 
@@ -43,8 +48,11 @@ else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
                 string tileInGridClass = Model.TicTacTwoBrain.IsInGrid(new Vector2(x, y)) && !isCurrentTileSelected ? "bg-warning" : "";
                 string tileClass = $"d-flex justify-content-center align-items-center {tileSelectedClass} {tileInGridClass}";
                 @if (
-                    !Model.IsGameWon() && (
-                        Model.SaveGame.GameMode != GameMode.Multiplayer ||
+                    !Model.IsGameOver() && (
+                        Model.SaveGame.GameMode == GameMode.SinglePlayer ||
+                        Model.SaveGame.GameMode == GameMode.PlayerVsAi &&
+                        !Model.TicTacTwoBrain.IsBotTurn() ||
+                        Model.SaveGame.GameMode == GameMode.Multiplayer &&
                         Model.AllPlayersJoined() &&
                         Model.IsYourTurn()
                     ) && (
@@ -101,10 +109,14 @@ else if (!Model.IsYourTurn() && Model.GetActivePlayerUserName() != null) {
                 string styleClass = gridMoveDirection.Key == "R" ? "mb-2 offset-4 col-4" : "mb-2 col-4";
                 if (
                     Model.TicTacTwoBrain.IsValidGridMove(gridMoveDirection.Value) &&
-                    !Model.IsGameWon() &&
-                    (Model.SaveGame.GameMode != GameMode.Multiplayer ||
-                     Model.AllPlayersJoined() &&
-                     Model.IsYourTurn())
+                    !Model.IsGameOver() && (
+                        Model.SaveGame.GameMode == GameMode.SinglePlayer ||
+                        Model.SaveGame.GameMode == GameMode.PlayerVsAi &&
+                        !Model.TicTacTwoBrain.IsBotTurn() ||
+                        Model.SaveGame.GameMode == GameMode.Multiplayer &&
+                        Model.AllPlayersJoined() &&
+                        Model.IsYourTurn()
+                    )
                 ) {
                     <a
                         class="@styleClass"

@@ -26,10 +26,6 @@ using var ctx = new AppDbContext(contextOptions);
 ctx.Database.Migrate();
 SaveGame saveGame;
 
-string userName = new InputHandler<string>("Enter username", new StringInputParser())
-    .AddExtraValidation(input => !string.IsNullOrEmpty(input), "Username must not be empty.")
-    .ReadLine()!;
-
 while (true) {
     isGameOver = false;
 
@@ -81,7 +77,7 @@ while (true) {
             );
             if (coordinates != null) {
                 if (ticTacTwoBrain.GetGamePiece(coordinates) == EGamePieceType.Empty) {
-                    ticTacTwoBrain.MakeAMove(coordinates, userName);
+                    ticTacTwoBrain.MakeAMove(coordinates);
                 }
                 else if (ticTacTwoBrain.GetGamePiece(coordinates) == ticTacTwoBrain.ActivePieceType &&
                          ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
@@ -95,17 +91,20 @@ while (true) {
 
         WinResponse winResponse = ticTacTwoBrain.CalculateWin();
 
-        if (!winResponse.XHasWon && !winResponse.OHasWon) {
+        if (winResponse == WinResponse.GameInProgress) {
             continue;
         }
 
-        if (winResponse.XHasWon && winResponse.OHasWon) {
+        if (winResponse == WinResponse.GameOver) {
+            Console.WriteLine("Game over!");
+        }
+        else if (winResponse == WinResponse.Draw) {
             Console.WriteLine("It's a tie!");
         }
-        else if (winResponse.XHasWon) {
+        else if (winResponse == WinResponse.XWon) {
             Console.WriteLine("X has won the game!");
         }
-        else if (winResponse.OHasWon) {
+        else if (winResponse == WinResponse.OWon) {
             Console.WriteLine("O has won the game!");
         }
 
