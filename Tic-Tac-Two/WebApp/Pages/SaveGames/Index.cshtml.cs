@@ -15,7 +15,10 @@ namespace WebApp.Pages.SaveGames {
 
         public override async Task<IActionResult> OnGetAuthenticated() {
             List<string> saveGameNames = _gameRepository.GetSaveGameNames();
-            SaveGames = saveGameNames.Select(saveGameName => _gameRepository.GetSaveGameByName(saveGameName)).ToList();
+            SaveGames = saveGameNames
+                .Select(saveGameName => _gameRepository.GetSaveGameByName(saveGameName))
+                .OrderBy(saveGame => saveGame.Id)
+                .ToList();
             return Page();
         }
     }

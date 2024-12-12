@@ -12,8 +12,8 @@ public static class SaveGameSelector {
         List<string> configurationNames = gameRepository.GetSaveGameNames();
         List<SaveGame> saveGames = configurationNames
             .Select(gameRepository.GetSaveGameByName)
-            .ToList()
             .Where(saveGame => saveGame.GameMode != GameMode.Multiplayer)
+            .OrderBy(saveGame => saveGame.Id)
             .ToList();
         
         for (int i = 1; i <= saveGames.Count; i++) {

@@ -61,35 +61,34 @@ while (true) {
 
     while (!isGameOver) {
         BoardRenderer.Render(ticTacTwoBrain);
-        Console.WriteLine($"{ticTacTwoBrain.ActivePieceType}'s turn.");
-        if (ticTacTwoBrain.IsBotTurn()) {
-            Console.WriteLine($"Waiting for bot {ticTacTwoBrain.ActivePieceType.ToString()} to make a move...");
-            Thread.Sleep(2000);
-            ticTacTwoBrain.MakeMoveAsBot();
-        }
-        else {
-            Vector2? coordinates = GetFirstCoordinatesFromInput(
-                ticTacTwoBrain,
-                gameConfiguration,
-                gameRepository
-            );
-            if (coordinates != null) {
-                if (ticTacTwoBrain.GetGamePiece(coordinates) == EGamePieceType.Empty) {
-                    ticTacTwoBrain.MakeAMove(coordinates);
-                }
-                else if (ticTacTwoBrain.GetGamePiece(coordinates) == ticTacTwoBrain.ActivePieceType &&
-                         ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
-                    BoardRenderer.Render(ticTacTwoBrain, coordinates);
-                    Vector2? moveCoordinate = GetSecondCoordinatesFromInput(ticTacTwoBrain);
-                    if (moveCoordinate == null) continue;
-                    ticTacTwoBrain.MakeAMove(coordinates, moveCoordinate);
-                }
-            }
-        }
-
         WinResponse winResponse = ticTacTwoBrain.CalculateWin();
 
         if (winResponse == WinResponse.GameInProgress) {
+            Console.WriteLine($"{ticTacTwoBrain.ActivePieceType}'s turn.");
+            if (ticTacTwoBrain.IsBotTurn()) {
+                Console.WriteLine($"Waiting for bot {ticTacTwoBrain.ActivePieceType.ToString()} to make a move...");
+                Thread.Sleep(2000);
+                ticTacTwoBrain.MakeMoveAsBot();
+            }
+            else {
+                Vector2? coordinates = GetFirstCoordinatesFromInput(
+                    ticTacTwoBrain,
+                    gameConfiguration,
+                    gameRepository
+                );
+                if (coordinates != null) {
+                    if (ticTacTwoBrain.GetGamePiece(coordinates) == EGamePieceType.Empty) {
+                        ticTacTwoBrain.MakeAMove(coordinates);
+                    }
+                    else if (ticTacTwoBrain.GetGamePiece(coordinates) == ticTacTwoBrain.ActivePieceType &&
+                             ticTacTwoBrain.GetPlacedGamePiecesCount(ticTacTwoBrain.ActivePieceType) >= 2) {
+                        BoardRenderer.Render(ticTacTwoBrain, coordinates);
+                        Vector2? moveCoordinate = GetSecondCoordinatesFromInput(ticTacTwoBrain);
+                        if (moveCoordinate == null) continue;
+                        ticTacTwoBrain.MakeAMove(coordinates, moveCoordinate);
+                    }
+                }
+            }
             continue;
         }
 
@@ -105,8 +104,6 @@ while (true) {
         else if (winResponse == WinResponse.OWon) {
             Console.WriteLine("O has won the game!");
         }
-
-        BoardRenderer.Render(ticTacTwoBrain);
         isGameOver = true;
     }
 }
