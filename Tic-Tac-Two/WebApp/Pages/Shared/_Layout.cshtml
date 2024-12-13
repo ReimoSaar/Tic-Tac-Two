@@ -34,12 +34,6 @@
                             <a class="nav-link text-dark" asp-area="" asp-page="/SaveGames/Index"
                                asp-route-userName=@ViewData[Constants.Username]>Save Games</a>
                         </li>
-                        @if (ViewData["UserName"] as string == "admin") {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-page="/Privacy"
-                                   asp-route-userName=@ViewData[Constants.Username]>Privacy</a>
-                            </li>
-                        }
                     }
                 </ul>
             </div>

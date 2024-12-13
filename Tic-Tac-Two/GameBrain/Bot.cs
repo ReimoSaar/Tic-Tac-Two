@@ -55,6 +55,7 @@ public class Bot {
                 .FirstOrDefault(coords => !_ticTacTwoBrain.IsInGrid(coords));
             if (placedGamePieceCoordOutsideGrid != null) {
                 _ticTacTwoBrain.MakeAMove(placedGamePieceCoordOutsideGrid, targetCoords);
+                return;
             }
         }
 
