@@ -3,11 +3,11 @@ using Domain;
 namespace DAL.gameRepository;
 
 public class GameRepositoryJson : IGameRepository {
-    private const string IdFilePath = "id.txt";
+    private static readonly string IdFilePath = $"{FileHelper.BasePath}id.txt";
 
     public GameRepositoryJson() {
         if (!File.Exists(IdFilePath)) {
-            File.WriteAllText("id.txt", "1");
+            File.WriteAllText(IdFilePath, "1");
         }
     }
 

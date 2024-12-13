@@ -17,7 +17,7 @@ namespace WebApp.Pages.SaveGames {
             List<string> saveGameNames = _gameRepository.GetSaveGameNames();
             SaveGames = saveGameNames
                 .Select(saveGameName => _gameRepository.GetSaveGameByName(saveGameName))
-                .OrderBy(saveGame => saveGame.Id)
+                .OrderByDescending(saveGame => saveGame.Id)
                 .ToList();
             return Page();
         }
